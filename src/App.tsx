@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
@@ -103,6 +105,8 @@ export function App() {
     <AuthProvider>
       <StoreProvider>
         <StorefrontContent />
+        <Analytics />
+        <SpeedInsights />
       </StoreProvider>
     </AuthProvider>
   );
