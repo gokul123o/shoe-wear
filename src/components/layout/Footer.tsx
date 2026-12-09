@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { BRAND_CONFIG } from '../../config/brand';
 import { useStore } from '../../context/StoreContext';
+import { BrandLogo } from './BrandLogo';
 
 export function Footer() {
   const [email, setEmail] = useState('');
@@ -20,25 +21,7 @@ export function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/[0.08]">
           {/* Brand Identity */}
           <div className="lg:col-span-4">
-            <div className="flex items-center gap-2.5">
-              <svg
-                width="26"
-                height="20"
-                viewBox="0 0 32 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="text-white"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2 21L8.5 3H14.2L17.8 14.2L22.5 3H29.5L22.8 21H17.1L13.4 9.8L8.8 21H2Z"
-                  fill="currentColor"
-                />
-              </svg>
-              <span className="text-lg font-extrabold tracking-[0.14em] italic text-white">
-                {BRAND_CONFIG.name}
-              </span>
-            </div>
+            <BrandLogo />
             <p className="mt-2 text-[11px] font-semibold tracking-[0.26em] uppercase text-zinc-500">
               {BRAND_CONFIG.tagline}
             </p>

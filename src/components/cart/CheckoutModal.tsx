@@ -450,7 +450,7 @@ export function CheckoutModal() {
                         onChange={(e) => setContactConsent(e.target.checked)}
                       />
                       <span>
-                        I agree to be contacted by the NEXORA team regarding my
+                        I agree to be contacted by the Taperedx team regarding my
                         order status and delivery.
                       </span>
                     </label>

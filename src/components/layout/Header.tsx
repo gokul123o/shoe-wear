@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
-import { BRAND_CONFIG } from '../../config/brand';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import type { CategorySlug, GenderTarget } from '../../types/product';
+import { BrandLogo } from './BrandLogo';
 import { MobileNavigation } from './MobileNavigation';
 
 export function Header() {
@@ -70,26 +70,9 @@ export function Header() {
               e.preventDefault();
               scrollToSection('hero');
             }}
-            className="flex items-center gap-2.5 group"
-            aria-label={`${BRAND_CONFIG.name} Home`}
+            aria-label="Taperedx Home"
           >
-            <svg
-              width="28"
-              height="22"
-              viewBox="0 0 32 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="text-white transition-transform duration-300 group-hover:scale-105"
-              aria-hidden="true"
-            >
-              <path
-                d="M2 21L8.5 3H14.2L17.8 14.2L22.5 3H29.5L22.8 21H17.1L13.4 9.8L8.8 21H2Z"
-                fill="currentColor"
-              />
-            </svg>
-            <span className="text-lg sm:text-xl font-extrabold tracking-[0.14em] italic text-white">
-              {BRAND_CONFIG.name}
-            </span>
+            <BrandLogo />
           </a>
 
           {/* Desktop Navigation */}

@@ -3,7 +3,7 @@
  * Update these values to rebrand the storefront without touching UI components.
  */
 export const BRAND_CONFIG = {
-  name: 'NEXORA',
+  name: 'Taperedx',
   tagline: 'MOVE BEYOND',
   subTagline: 'Performance. Style. No Limits.',
   description:
@@ -11,7 +11,7 @@ export const BRAND_CONFIG = {
   currency: '₹',
   locale: 'en-IN',
   copyrightYear: new Date().getFullYear(),
-  supportEmail: 'concierge@nexora.studio',
+  supportEmail: 'concierge@taperedx.studio',
   social: {
     instagram: 'https://instagram.com',
     twitter: 'https://x.com',

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, CheckCircle2, Lock, Mail, User, X } from 'lucide-react';
+import { BRAND_CONFIG } from '../../config/brand';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 
@@ -113,7 +114,7 @@ export function AuthModal() {
             {authModalMode === 'login' &&
               'Access your synced bag, wishlist, and order history.'}
             {authModalMode === 'register' &&
-              'Join Taperedx for seamless multi-device shopping.'}
+              `Join ${BRAND_CONFIG.name} for seamless multi-device shopping.`}
             {authModalMode === 'forgot' &&
               'Enter your account email to receive a recovery link.'}
             {authModalMode === 'reset' &&
@@ -225,7 +226,7 @@ export function AuthModal() {
           <div className="mt-6 pt-5 border-t border-white/10 text-center text-xs text-zinc-400">
             {authModalMode === 'login' ? (
               <>
-                New to Taperedx?{' '}
+                New to {BRAND_CONFIG.name}?{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('register')}

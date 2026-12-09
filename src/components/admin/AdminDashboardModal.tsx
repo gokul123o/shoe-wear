@@ -452,7 +452,7 @@ export function AdminDashboardModal() {
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-white/10">
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <h2 className="text-lg font-bold text-white">NEXORA Admin</h2>
+              <h2 className="text-lg font-bold text-white">Taperedx Admin</h2>
               <div className="flex flex-wrap gap-1.5">
                 {(
                   [
