@@ -1,6 +1,9 @@
 import { getSupabaseClient } from '../lib/supabase';
 import type {
   CategoryRow,
+  OrderNegotiationRow,
+  OrderStatus,
+  OrderWithItems,
   ProductImageRow,
   ProductRow,
   ProductVariantRow,
@@ -134,6 +137,15 @@ export async function upsertAdminCategory(payload: {
   return data as CategoryRow;
 }
 
+export async function deleteAdminCategory(categoryId: string): Promise<void> {
+  const client = getSupabaseClient();
+  const { error } = await client
+    .from('categories')
+    .delete()
+    .eq('id', categoryId);
+  if (error) throw new Error(error.message);
+}
+
 export async function uploadProductImage(
   productId: string,
   file: File,
@@ -224,4 +236,144 @@ export async function reorderProductImage(
     .update({ display_order: displayOrder })
     .eq('id', imageId);
   if (error) throw new Error(error.message);
+}
+
+// ============================================================================
+// Admin Order Management, Negotiations & Overview Metrics
+// ============================================================================
+
+export interface AdminOverviewStats {
+  totalOrders: number;
+  pendingOrders: number;
+  confirmedOrders: number;
+  negotiatingOrders: number;
+  totalSales: number;
+  totalCustomers: number;
+  lowStockCount: number;
+}
+
+export async function fetchAllAdminOrders(): Promise<OrderWithItems[]> {
+  const client = getSupabaseClient();
+  const { data, error } = await client
+    .from('orders')
+    .select(
+      `
+      *,
+      order_items (*),
+      order_negotiations (*)
+    `
+    )
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    // Graceful fallback if Migration 0004 (order_negotiations) hasn't been run yet
+    const { data: basicData, error: basicErr } = await client
+      .from('orders')
+      .select('*, order_items (*)')
+      .order('created_at', { ascending: false });
+    if (basicErr) throw new Error(basicErr.message);
+    return (basicData as OrderWithItems[]) ?? [];
+  }
+  return (data as OrderWithItems[]) ?? [];
+}
+
+export async function fetchAdminOverviewStats(): Promise<AdminOverviewStats> {
+  const client = getSupabaseClient();
+
+  const [ordersRes, customersRes, lowStockRes] = await Promise.all([
+    client.from('orders').select('order_status, total_amount'),
+    client
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('role', 'customer'),
+    client
+      .from('product_variants')
+      .select('id', { count: 'exact', head: true })
+      .eq('is_active', true)
+      .lte('stock_quantity', 5),
+  ]);
+
+  const orders = (ordersRes.data ?? []) as Array<{
+    order_status: OrderStatus;
+    total_amount: number;
+  }>;
+
+  const totalOrders = orders.length;
+  const pendingOrders = orders.filter((o) =>
+    ['pending_review', 'placed', 'contacted'].includes(o.order_status)
+  ).length;
+  const confirmedOrders = orders.filter((o) =>
+    ['confirmed', 'processing', 'shipped', 'delivered'].includes(o.order_status)
+  ).length;
+  const negotiatingOrders = orders.filter((o) =>
+    ['negotiating', 'awaiting_customer_acceptance'].includes(o.order_status)
+  ).length;
+  const totalSales = orders
+    .filter((o) => o.order_status !== 'cancelled')
+    .reduce((sum, o) => sum + Number(o.total_amount ?? 0), 0);
+
+  return {
+    totalOrders,
+    pendingOrders,
+    confirmedOrders,
+    negotiatingOrders,
+    totalSales,
+    totalCustomers: customersRes.count ?? 0,
+    lowStockCount: lowStockRes.count ?? 0,
+  };
+}
+
+export async function updateAdminOrderStatus(
+  orderId: string,
+  orderStatus: OrderStatus
+): Promise<void> {
+  const client = getSupabaseClient();
+  if (orderStatus === 'cancelled') {
+    const { error } = await client.rpc('cancel_order_and_release_stock', {
+      p_order_id: orderId,
+    });
+    if (error) throw new Error(error.message);
+    return;
+  }
+
+  const { error } = await client
+    .from('orders')
+    .update({ order_status: orderStatus })
+    .eq('id', orderId);
+  if (error) throw new Error(error.message);
+}
+
+export async function proposeAdminNegotiation(
+  orderId: string,
+  proposedAmount: number,
+  deliveryCharge: number,
+  message: string
+): Promise<OrderNegotiationRow> {
+  const client = getSupabaseClient();
+  const { data, error } = await client.rpc('propose_order_negotiation', {
+    p_order_id: orderId,
+    p_proposed_amount: proposedAmount,
+    p_delivery_charge: deliveryCharge,
+    p_message: message,
+  });
+
+  if (error) throw new Error(error.message);
+  return data as OrderNegotiationRow;
+}
+
+export async function retryWhatsAppOrderNotification(
+  orderId: string
+): Promise<{ ok: boolean; status?: string; error?: string }> {
+  const client = getSupabaseClient();
+  const { data, error } = await client.functions.invoke('send-whatsapp-order', {
+    body: { order_id: orderId },
+  });
+
+  if (error) {
+    const msg = error.message.includes('Failed to send a request')
+      ? "Edge Function 'send-whatsapp-order' is not deployed on Supabase yet."
+      : error.message;
+    return { ok: false, error: msg };
+  }
+  return (data as { ok: boolean; status?: string; error?: string }) ?? { ok: false };
 }

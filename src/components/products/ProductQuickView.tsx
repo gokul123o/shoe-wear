@@ -14,8 +14,15 @@ import { useStore } from '../../context/StoreContext';
 import type { Product, ProductVariant } from '../../types/product';
 
 function QuickViewContent({ product }: { product: Product }) {
-  const { closeQuickView, addToBag, openBag, toggleWishlist, isInWishlist } =
-    useStore();
+  const {
+    products,
+    openQuickView,
+    closeQuickView,
+    addToBag,
+    openBag,
+    toggleWishlist,
+    isInWishlist,
+  } = useStore();
 
   // Deduplicate colorways
   const uniqueColors = useMemo(() => {
@@ -374,6 +381,37 @@ function QuickViewContent({ product }: { product: Product }) {
               />
             </button>
           </div>
+
+          {/* Related Products */}
+          {products.filter((p) => p.id !== product.id).length > 0 && (
+            <div className="pt-3 border-t border-white/[0.06]">
+              <p className="text-[10px] uppercase tracking-widest text-zinc-500 mb-2">
+                Related Silhouettes
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {products
+                  .filter((p) => p.id !== product.id)
+                  .slice(0, 3)
+                  .map((rel) => (
+                    <button
+                      key={rel.id}
+                      type="button"
+                      onClick={() => openQuickView(rel)}
+                      className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-1.5 text-left hover:border-white/25 transition-colors cursor-pointer"
+                    >
+                      <img
+                        src={rel.default_image}
+                        alt={rel.name}
+                        className="h-8 w-10 object-contain sneaker-blend shrink-0"
+                      />
+                      <span className="text-[11px] font-medium text-zinc-300 truncate">
+                        {rel.name}
+                      </span>
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
         </div>
       </motion.div>
     </div>

@@ -2,22 +2,52 @@ export type UserRole = 'customer' | 'admin';
 
 export type OrderStatus =
   | 'placed'
+  | 'pending_review'
+  | 'contacted'
+  | 'negotiating'
+  | 'awaiting_customer_acceptance'
   | 'confirmed'
+  | 'processing'
   | 'shipped'
   | 'delivered'
   | 'cancelled';
 
-export type PaymentStatus = 'pending' | 'cod_pending' | 'paid' | 'failed' | 'refunded';
+export type PaymentStatus =
+  | 'pending'
+  | 'cod_pending'
+  | 'paid'
+  | 'failed'
+  | 'refunded';
+
+export type WhatsAppNotificationStatus = 'pending' | 'sent' | 'failed';
 
 export interface ShippingAddress {
   full_name: string;
   phone: string;
+  building_name?: string;
   line1: string;
   line2?: string;
   city: string;
   state: string;
   postal_code: string;
   country: string;
+  delivery_instructions?: string;
+}
+
+export interface AddressRow {
+  id: string;
+  user_id: string;
+  full_name: string;
+  phone: string;
+  building_name: string | null;
+  address_line: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  delivery_instructions: string | null;
+  is_default: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ProfileRow {
@@ -123,12 +153,22 @@ export interface OrderRow {
   id: string;
   user_id: string;
   order_number: string;
+  customer_name: string | null;
+  customer_email: string | null;
+  customer_phone: string | null;
   subtotal: number;
   discount_amount: number;
+  discount: number;
   shipping_amount: number;
+  delivery_charge: number;
   total_amount: number;
+  negotiated_amount: number | null;
   order_status: OrderStatus;
   payment_status: PaymentStatus;
+  whatsapp_notification_status: WhatsAppNotificationStatus;
+  whatsapp_last_error: string | null;
+  whatsapp_attempts: number;
+  whatsapp_consent: boolean;
   shipping_address: ShippingAddress;
   billing_address: ShippingAddress;
   created_at: string;
@@ -149,6 +189,19 @@ export interface OrderItemRow {
   total_price: number;
 }
 
+export interface OrderNegotiationRow {
+  id: string;
+  order_id: string;
+  previous_amount: number;
+  proposed_amount: number;
+  delivery_charge: number;
+  message: string | null;
+  changed_by: string | null;
+  customer_accepted: boolean | null;
+  responded_at: string | null;
+  created_at: string;
+}
+
 export interface ProductWithRelations extends ProductRow {
   categories?: CategoryRow | null;
   product_images: ProductImageRow[];
@@ -157,4 +210,5 @@ export interface ProductWithRelations extends ProductRow {
 
 export interface OrderWithItems extends OrderRow {
   order_items: OrderItemRow[];
+  order_negotiations?: OrderNegotiationRow[];
 }

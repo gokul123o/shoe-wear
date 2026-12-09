@@ -11,6 +11,7 @@ import { HeroSection } from './components/home/HeroSection';
 import { CategorySection } from './components/home/CategorySection';
 import { TrendingProducts } from './components/home/TrendingProducts';
 import { BrandStory } from './components/home/BrandStory';
+import { PromotionalSection } from './components/home/PromotionalSection';
 import { NewArrivals } from './components/home/NewArrivals';
 import { ProductQuickView } from './components/products/ProductQuickView';
 import { ShoppingBag } from './components/cart/ShoppingBag';
@@ -77,6 +78,7 @@ function StorefrontContent() {
         <CategorySection />
         <TrendingProducts />
         <BrandStory />
+        <PromotionalSection />
         <NewArrivals />
       </main>
 
