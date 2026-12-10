@@ -82,7 +82,7 @@ export function CategorySection() {
                   delay: idx * 0.06,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className={`group relative overflow-hidden bg-[#151515] border border-black/15 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E50914] ${spanClass}`}
+                className={`group relative flex flex-col justify-between overflow-hidden bg-[#151515] border border-black/15 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E50914] ${spanClass}`}
               >
                 {/* Primary Full-Bleed Campaign Photo */}
                 <img
@@ -95,7 +95,7 @@ export function CategorySection() {
                 {/* Editorial Vignette & Red Accent Wash on Hover */}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15 transition-opacity duration-500"
+                  className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/30 transition-opacity duration-500"
                 />
                 <div
                   aria-hidden="true"
@@ -118,38 +118,39 @@ export function CategorySection() {
                 )}
 
                 {/* Top Meta Bar: Numbered Label + Style Count */}
-                <div className="relative z-10 flex items-center justify-between p-4 sm:p-6">
-                  <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-white/90">
+                <div className="relative z-10 w-full flex items-center justify-between gap-2 p-3 sm:p-6">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-white/90 shrink-0">
                     <span className="text-[#E50914]">[{indexCode}]</span>
                     <span className="hidden sm:inline text-white/60">
                       DIVISION
                     </span>
                   </span>
 
-                  <span className="border border-white/25 bg-black/50 backdrop-blur-xs px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white transition-colors duration-300 group-hover:border-[#E50914] group-hover:bg-[#E50914]">
-                    {category.product_count} Drops
+                  <span className="border border-white/25 bg-black/55 backdrop-blur-xs px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-white transition-colors duration-300 group-hover:border-[#E50914] group-hover:bg-[#E50914] shrink-0">
+                    {category.product_count}{' '}
+                    {category.product_count === 1 ? 'Drop' : 'Drops'}
                   </span>
                 </div>
 
                 {/* Bottom Oversized Category Typography + Directional Arrow */}
-                <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-4 sm:p-6">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-300 opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 mb-1">
+                <div className="relative z-10 w-full flex items-end justify-between gap-2 p-3 sm:p-6">
+                  <div className="min-w-0 flex-1">
+                    <p className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-300 opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0 mb-1">
                       Explore Division
                     </p>
                     <h3
-                      className={`font-black uppercase tracking-tighter text-white leading-[0.88] transition-transform duration-300 group-hover:translate-x-1 ${
+                      className={`font-black uppercase tracking-tighter text-white leading-[0.9] transition-transform duration-300 group-hover:translate-x-1 truncate ${
                         idx === 0
-                          ? 'text-3xl sm:text-5xl lg:text-6xl'
-                          : 'text-2xl sm:text-3xl lg:text-4xl'
+                          ? 'text-2xl sm:text-5xl lg:text-6xl'
+                          : 'text-[14px] sm:text-3xl lg:text-4xl'
                       }`}
                     >
                       {category.name}
                     </h3>
                   </div>
 
-                  <span className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center border border-white/30 bg-black/40 text-white transition-all duration-300 group-hover:border-[#E50914] group-hover:bg-[#E50914]">
-                    <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <span className="flex h-7 w-7 sm:h-12 sm:w-12 shrink-0 items-center justify-center border border-white/30 bg-black/45 text-white transition-all duration-300 group-hover:border-[#E50914] group-hover:bg-[#E50914]">
+                    <ArrowUpRight className="h-3.5 w-3.5 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>
               </motion.button>

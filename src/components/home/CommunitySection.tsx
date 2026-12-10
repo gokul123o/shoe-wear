@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
+import { BRAND_CONFIG } from '../../config/brand';
 import { useStore } from '../../context/StoreContext';
 
 interface LookbookFrame {
@@ -97,7 +98,7 @@ export function CommunitySection() {
               streetwear and running underground.
             </p>
             <a
-              href="https://instagram.com"
+              href={BRAND_CONFIG.social.instagram}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[#151515] hover:text-[#E50914] transition-colors"
@@ -158,6 +159,50 @@ export function CommunitySection() {
               </div>
             </motion.button>
           ))}
+        </div>
+
+        {/* Follow Us on Instagram Bottom Strip */}
+        <div className="mt-8 pt-6 border-t border-black/15 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#E50914]">
+              FOLLOW US ON INSTAGRAM
+            </p>
+            <p className="text-sm sm:text-base font-black uppercase tracking-tight text-[#151515] mt-0.5">
+              Daily Drops, Restocks &amp; KITS.DEX Jerseys
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href={BRAND_CONFIG.social.instagram}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 border border-black/20 bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#151515] hover:border-[#E50914] hover:text-[#E50914] transition-colors"
+            >
+              <span>@taperedx.in</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+
+            <a
+              href={BRAND_CONFIG.social.instagramSecondary}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 border border-black/20 bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#151515] hover:border-[#E50914] hover:text-[#E50914] transition-colors"
+            >
+              <span>@taperedx2.0</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+
+            <a
+              href={BRAND_CONFIG.social.instagramJerseys}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 border border-[#0044FF]/35 bg-[#0044FF] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#0033CC] transition-colors"
+            >
+              <span>@kits.dex (Jerseys)</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
         </div>
       </div>
     </section>

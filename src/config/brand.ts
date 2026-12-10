@@ -11,10 +11,13 @@ export const BRAND_CONFIG = {
   currency: '₹',
   locale: 'en-IN',
   copyrightYear: new Date().getFullYear(),
-  supportEmail: 'concierge@taperedx.in',
+  supportEmail: 'taperedx@gmail.com',
   whatsappNumber: '917025844874',
   social: {
-    instagram: 'https://instagram.com',
+    instagram: 'https://www.instagram.com/taperedx.in?knvt=anp3b3VqbDYyYjJj',
+    instagramSecondary:
+      'https://www.instagram.com/taperedx2.0?hvrq=cWJ3ZDk0dW85MWc1',
+    instagramJerseys: 'https://www.instagram.com/kits.dex',
     twitter: 'https://x.com',
     youtube: 'https://youtube.com',
   },

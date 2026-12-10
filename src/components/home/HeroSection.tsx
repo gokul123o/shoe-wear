@@ -129,7 +129,7 @@ export function HeroSection() {
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       aria-label="TaperedX Featured Sneaker Carousel"
-      className="relative min-h-[92vh] lg:min-h-screen w-full overflow-hidden flex flex-col justify-between pt-24 pb-10 lg:py-0"
+      className="relative min-h-[100dvh] w-full overflow-hidden flex flex-col justify-between pt-20 pb-8 sm:pt-24 sm:pb-10 lg:py-0"
       style={{
         background:
           'linear-gradient(135deg, #B80012 0%, #E50920 52%, #99000A 100%)',

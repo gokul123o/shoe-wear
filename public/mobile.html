@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ff0008" />
+    <title>taperedx.in — Your Sneaker Link (Mobile App)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                red: '#ff0008',
+                dark: '#990005',
+                obsidian: '#0a0a0c',
+                charcoal: '#141418',
+              },
+            },
+            fontFamily: {
+              display: ['Oswald', 'sans-serif'],
+              grotesk: ['Space Grotesk', 'sans-serif'],
+              sans: ['Inter', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        --sat: env(safe-area-inset-top, 0px);
+        --sab: env(safe-area-inset-bottom, 0px);
+      }
+
+      html,
+      body {
+        background-color: #060608;
+        color: #ffffff;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+        font-family: 'Inter', sans-serif;
+      }
+
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      /* 3D Extruded Hero Text */
+      .text-extruded {
+        color: rgba(255, 255, 255, 0.16);
+        text-shadow:
+          0 2px 0 rgba(120, 0, 4, 0.45),
+          0 4px 0 rgba(90, 0, 3, 0.35),
+          0 16px 36px rgba(0, 0, 0, 0.45);
+      }
+
+      /* Subtle floating shoe animation */
+      @keyframes floatShoe {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0) rotate(-7deg);
+        }
+        50% {
+          transform: translate3d(0, -10px, 0) rotate(-5deg);
+        }
+      }
+      .animate-float-shoe {
+        animation: floatShoe 3.6s ease-in-out infinite;
+        will-change: transform;
+      }
+
+      @keyframes dropIn {
+        0% {
+          opacity: 0;
+          transform: translate3d(28px, -110px, 0) scale(0.88) rotate(-18deg);
+        }
+        70% {
+          opacity: 1;
+          transform: translate3d(-2px, 10px, 0) scale(1.02) rotate(-5deg);
+        }
+        100% {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1) rotate(-7deg);
+        }
+      }
+      .animate-drop-in {
+        animation: dropIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      /* Dot matrix & subtle grain */
+      .dot-matrix {
+        background-image: radial-gradient(
+          rgba(255, 255, 255, 0.38) 1.1px,
+          transparent 1.1px
+        );
+        background-size: 10px 10px;
+      }
+      .dot-matrix-dark {
+        background-image: radial-gradient(
+          rgba(255, 255, 255, 0.1) 1px,
+          transparent 1px
+        );
+        background-size: 14px 14px;
+      }
+    </style>
+  </head>
+  <body class="min-h-[100dvh] flex justify-center bg-[#060608]">
+    <!-- Sleek Mobile Viewport Frame (360px-430px centered on larger screens) -->
+    <div
+      id="mobile-shell"
+      class="relative w-full max-w-[430px] min-h-[100dvh] bg-[#0a0a0c] text-white shadow-[0_0_90px_rgba(255,0,8,0.16)] sm:border-x sm:border-white/10 overflow-x-hidden pb-28"
+    >
+      <!-- Watermarked Background Monogram -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] overflow-hidden z-0 opacity-[0.025] flex items-center justify-center"
+      >
+        <svg viewBox="0 0 120 120" class="w-80 h-80 text-white" fill="currentColor">
+          <path
+            d="M14 24h92v12H73v23l29 27-9 10-20-19v23H59V68L47 58 35 68v32H21V77l-9 9-9-10 29-27V36H14V24zm33 12v14l13 11 13-11V36H47z"
+          />
+        </svg>
+      </div>
+
+      <!-- 1. COMPACT STICKY TOP BAR -->
+      <header
+        id="top-bar"
+        class="sticky top-0 z-40 px-4 py-3 flex items-center justify-between bg-[#0a0a0c]/88 backdrop-blur-xl border-b border-white/10"
+        style="padding-top: calc(0.75rem + var(--sat))"
+      >
+        <a
+          href="#hero"
+          class="flex items-center gap-2.5 active:scale-95 transition-transform"
+        >
+          <!-- Torii + Interlocking T & X Emblem -->
+          <span
+            class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ff0008] shadow-[0_6px_18px_rgba(255,0,8,0.45)]"
+          >
+            <svg viewBox="0 0 64 64" class="h-5 w-5 text-white" fill="currentColor">
+              <path
+                d="M8 14h48v7H39v12l15 14-5 5-10-10v12h-7V37l-6-5-6 5v17h-7V42L9 52l-5-5 15-14V21H8v-7zm17 7v7l7 6 7-6v-7H25z"
+              />
+            </svg>
+          </span>
+          <div class="leading-none">
+            <span
+              class="block font-grotesk text-[15px] font-bold tracking-tight text-white"
+              >taperedx<span class="text-[#ff0008]">.in</span></span
+            >
+            <span
+              class="block text-[9px] font-semibold uppercase tracking-[0.22em] text-zinc-400 mt-0.5"
+              >Your sneaker link</span
+            >
+          </div>
+        </a>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="open-search-btn"
+            aria-label="Search sneakers"
+            class="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#141418] text-white active:scale-95 transition-transform"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="top-concierge-btn"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[#ff0008] px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider text-white shadow-[0_6px_20px_rgba(255,0,8,0.4)] active:scale-95 transition-transform"
+          >
+            <span>Concierge</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 2. MOBILE HERO SECTION -->
+      <section
+        id="hero"
+        data-spy="home"
+        class="relative min-h-[84dvh] flex flex-col justify-between overflow-hidden px-4 pt-5 pb-7"
+        style="
+          background: linear-gradient(
+            155deg,
+            #ff0008 0%,
+            #c70007 52%,
+            #141418 100%
+          );
+        "
+      >
+        <!-- Crimson Liquid Wave SVG Layer -->
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 430 420"
+          preserveAspectRatio="none"
+          class="pointer-events-none absolute inset-0 h-full w-full opacity-35"
+        >
+          <path
+            d="M0,120 C120,40 280,220 430,90 L430,0 L0,0 Z"
+            fill="#990005"
+          />
+          <path
+            d="M0,360 C160,290 290,410 430,320 L430,420 L0,420 Z"
+            fill="#0a0a0c"
+          />
+        </svg>
+
+        <!-- Crisp Geometric Accents: Dot Matrix & Stacked Chevrons -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute top-4 right-4 h-12 w-16 dot-matrix opacity-70"
+        ></div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute top-16 left-4 flex flex-col gap-1 opacity-75"
+        >
+          <svg width="14" height="10" viewBox="0 0 16 12" fill="none">
+            <polygon points="8,1 15,11 1,11" stroke="white" stroke-width="1.5" />
+          </svg>
+          <svg width="14" height="10" viewBox="0 0 16 12" fill="none">
+            <polygon points="8,1 15,11 1,11" stroke="white" stroke-width="1.5" />
+          </svg>
+          <svg width="14" height="10" viewBox="0 0 16 12" fill="none">
+            <polygon points="8,1 15,11 1,11" stroke="white" stroke-width="1.5" />
+          </svg>
+        </div>
+
+        <!-- Top Drop Counter + Badge -->
+        <div class="relative z-10 flex items-center justify-between pl-6">
+          <span
+            id="hero-badge"
+            class="rounded-full bg-black/35 backdrop-blur-md border border-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-white"
+          >
+            DROP 01 // FEATURED
+          </span>
+          <span
+            id="hero-counter"
+            class="font-grotesk text-xs font-bold tracking-[0.2em] text-white/90"
+            >01 / 04</span
+          >
+        </div>
+
+        <!-- Touch-Swipeable Sneaker Stage + Massive 3D Extruded TAPEREDX -->
+        <div
+          id="hero-swipe-zone"
+          class="relative z-10 my-auto flex flex-col items-center justify-center py-6 touch-pan-y select-none"
+        >
+          <!-- Massive 3D Extruded Typography Behind Sneaker -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center overflow-hidden"
+          >
+            <span
+              class="font-display text-[84px] font-bold uppercase tracking-tight leading-none text-extruded whitespace-nowrap"
+              >TAPEREDX</span
+            >
+          </div>
+
+          <!-- Soft Spotlight -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute w-64 h-64 rounded-full bg-white/20 blur-3xl"
+          ></div>
+
+          <!-- Floating Sneaker Silhouette -->
+          <div id="hero-shoe-wrap" class="relative z-10 w-[86%] max-w-[330px]">
+            <img
+              id="hero-shoe-img"
+              src="/images/hero-1.png"
+              alt="Pulse X Sneaker"
+              class="w-full h-auto max-h-[245px] object-contain drop-shadow-[0_26px_34px_rgba(0,0,0,0.65)] animate-float-shoe"
+            />
+          </div>
+
+          <!-- Grounded Shadow -->
+          <div
+            aria-hidden="true"
+            class="mt-2 h-4 w-44 rounded-full bg-black/55 blur-md"
+          ></div>
+
+          <p class="mt-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/65">
+            ← Swipe to switch drop →
+          </p>
+        </div>
+
+        <!-- Bottom Thumb-Zone Hero Info & Pill CTAs -->
+        <div class="relative z-10 space-y-3">
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <p
+                id="hero-cat"
+                class="text-[10px] font-bold uppercase tracking-[0.22em] text-white/80"
+              >
+                LIFESTYLE // INDIA
+              </p>
+              <h1
+                id="hero-title"
+                class="font-display text-4xl font-bold uppercase tracking-tight leading-none text-white mt-1"
+              >
+                PULSE X
+              </h1>
+            </div>
+            <p
+              id="hero-price"
+              class="font-grotesk text-2xl font-bold text-white shrink-0"
+            >
+              ₹5,499
+            </p>
+          </div>
+
+          <p
+            id="hero-desc"
+            class="text-xs text-white/85 leading-relaxed line-clamp-2"
+          >
+            Sculpted street-ready midsole with breathable engineered knit and bold crimson DNA.
+          </p>
+
+          <!-- Pagination Dots + Prev/Next -->
+          <div class="flex items-center justify-between pt-1">
+            <div id="hero-dots" class="flex items-center gap-1.5"></div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="hero-prev"
+                aria-label="Previous drop"
+                class="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-black/25 text-white active:scale-95 transition-transform"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="hero-next"
+                aria-label="Next drop"
+                class="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-black/25 text-white active:scale-95 transition-transform"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Pill CTAs (Enquiry-Only) -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              id="hero-enquire-btn"
+              class="h-12 rounded-full bg-white text-[#ff0008] font-grotesk text-xs font-bold uppercase tracking-wider shadow-[0_12px_26px_rgba(0,0,0,0.35)] active:scale-95 transition-transform"
+            >
+              Enquire Now
+            </button>
+            <a
+              href="#shop"
+              class="h-12 rounded-full border border-white/40 bg-black/30 backdrop-blur-md flex items-center justify-center font-grotesk text-xs font-bold uppercase tracking-wider text-white active:scale-95 transition-transform"
+            >
+              Explore Drops
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. HORIZONTAL SWIPE CATEGORY PILLS / CARDS -->
+      <section class="relative z-10 px-4 pt-7 pb-4 bg-[#0a0a0c]">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display text-xl font-bold uppercase tracking-wide text-white">
+            Categories
+          </h2>
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff0008]">
+            Swipe →
+          </span>
+        </div>
+
+        <div
+          id="category-strip"
+          class="flex gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2"
+        ></div>
+      </section>
+
+      <!-- 4. TRENDING NOW & NEW ARRIVALS (2-COLUMN MOBILE FEED) -->
+      <section
+        id="shop"
+        data-spy="shop"
+        class="relative z-10 px-4 py-6 bg-[#141418] dot-matrix-dark border-y border-white/10"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-[#ff0008]">
+              ENQUIRY CATALOG
+            </p>
+            <h2 class="font-display text-2xl font-bold uppercase tracking-tight text-white">
+              Trending &amp; New Drops
+            </h2>
+          </div>
+          <span
+            id="feed-count"
+            class="rounded-full border border-white/15 bg-[#0a0a0c] px-2.5 py-1 text-[10px] font-bold text-zinc-300"
+          ></span>
+        </div>
+
+        <!-- 2-Column Product Grid -->
+        <div id="product-grid" class="grid grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- 5. EDITORIAL STORY & SPOTLIGHT CARDS -->
+      <section class="relative z-10 px-4 py-7 bg-[#0a0a0c] space-y-5">
+        <!-- "Built to Move" Motion-Lab Card -->
+        <div
+          class="relative overflow-hidden rounded-3xl border border-white/15 bg-[#141418] min-h-[250px] flex items-end p-5"
+        >
+          <img
+            src="/images/brand-story.jpg"
+            alt="Built to Move Motion Lab"
+            loading="lazy"
+            class="absolute inset-0 h-full w-full object-cover opacity-55"
+          />
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-transparent"
+          />
+          <div class="relative z-10">
+            <span class="text-[10px] font-bold uppercase tracking-[0.24em] text-[#ff0008]">
+              TAPEREDX.IN // MOTION LAB
+            </span>
+            <h2 class="font-display text-3xl font-bold uppercase leading-[0.95] text-white mt-1">
+              BUILT TO MOVE.
+            </h2>
+            <p class="mt-2 text-xs text-zinc-300 leading-relaxed max-w-[30ch]">
+              Engineered cushioning and sculpted street geometry built for India’s concrete.
+            </p>
+          </div>
+        </div>
+
+        <!-- Swipeable Red-Framed Drop Cards -->
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white">
+            Spotlight Drops
+          </h3>
+          <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+            Carbon // Court
+          </span>
+        </div>
+
+        <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1">
+          <!-- Card 1: Carbon Propulsion -->
+          <div
+            data-spotlight="running"
+            class="spotlight-card snap-start shrink-0 w-[82%] rounded-3xl bg-[#ff0008] p-4 relative overflow-hidden active:scale-95 transition-transform cursor-pointer"
+          >
+            <div class="bg-white rounded-2xl p-4 text-[#0a0a0c] flex items-center gap-3">
+              <div class="flex-1 min-w-0">
+                <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#ff0008]">
+                  DROP // 01
+                </p>
+                <h4 class="font-display text-xl font-bold uppercase leading-tight mt-0.5">
+                  Carbon Propulsion
+                </h4>
+                <p class="text-[11px] text-zinc-600 mt-1 line-clamp-2">
+                  Featherweight nitrogen midsoles built for street velocity.
+                </p>
+              </div>
+              <img
+                src="/images/hero-1.png"
+                alt="Carbon Propulsion"
+                class="h-20 w-20 object-contain shrink-0"
+              />
+            </div>
+          </div>
+
+          <!-- Card 2: Night Court Series -->
+          <div
+            data-spotlight="basketball"
+            class="spotlight-card snap-start shrink-0 w-[82%] rounded-3xl bg-[#ff0008] p-4 relative overflow-hidden active:scale-95 transition-transform cursor-pointer"
+          >
+            <div class="bg-white rounded-2xl p-4 text-[#0a0a0c] flex items-center gap-3">
+              <div class="flex-1 min-w-0">
+                <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#ff0008]">
+                  DROP // 02
+                </p>
+                <h4 class="font-display text-xl font-bold uppercase leading-tight mt-0.5">
+                  Night Court Series
+                </h4>
+                <p class="text-[11px] text-zinc-600 mt-1 line-clamp-2">
+                  High-impact lockdown and bold sculpted soles.
+                </p>
+              </div>
+              <img
+                src="/images/hero-2.png"
+                alt="Night Court Series"
+                class="h-20 w-20 object-contain shrink-0"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5B. FOLLOW US ON INSTAGRAM & CONTACT SECTION -->
+      <section class="relative z-10 px-4 py-6 bg-[#141418] border-t border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff0008]">
+              COMMUNITY // INSTAGRAM
+            </p>
+            <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white">
+              Follow Us on Instagram
+            </h3>
+          </div>
+          <a
+            href="/jerseys"
+            class="rounded-full border border-[#0044FF]/60 bg-[#0044FF]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-300 active:scale-95 transition-transform"
+          >
+            Jerseys →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <a
+            href="https://www.instagram.com/taperedx.in?knvt=anp3b3VqbDYyYjJj"
+            target="_blank"
+            rel="noreferrer"
+            class="flex items-center justify-between rounded-2xl border border-white/12 bg-[#0a0a0c] px-4 py-3 active:scale-95 transition-transform"
+          >
+            <div>
+              <p class="text-xs font-bold text-white">@taperedx.in</p>
+              <p class="text-[10px] text-zinc-400">Main Sneaker Store</p>
+            </div>
+            <span class="text-xs font-bold text-[#ff0008]">Follow →</span>
+          </a>
+
+          <a
+            href="https://www.instagram.com/taperedx2.0?hvrq=cWJ3ZDk0dW85MWc1"
+            target="_blank"
+            rel="noreferrer"
+            class="flex items-center justify-between rounded-2xl border border-white/12 bg-[#0a0a0c] px-4 py-3 active:scale-95 transition-transform"
+          >
+            <div>
+              <p class="text-xs font-bold text-white">@taperedx2.0</p>
+              <p class="text-[10px] text-zinc-400">Drops, Heat &amp; Restocks</p>
+            </div>
+            <span class="text-xs font-bold text-[#ff0008]">Follow →</span>
+          </a>
+
+          <a
+            href="https://www.instagram.com/kits.dex"
+            target="_blank"
+            rel="noreferrer"
+            class="flex items-center justify-between rounded-2xl border border-[#0044FF]/35 bg-[#0a0a0c] px-4 py-3 active:scale-95 transition-transform"
+          >
+            <div>
+              <p class="text-xs font-bold text-white">@kits.dex</p>
+              <p class="text-[10px] text-zinc-400">KITS.DEX Football Jerseys</p>
+            </div>
+            <span class="text-xs font-bold text-blue-400">Follow →</span>
+          </a>
+        </div>
+
+        <p class="text-center text-[11px] text-zinc-400 pt-1">
+          Email:{' '}
+          <a href="mailto:taperedx@gmail.com" class="text-white font-semibold hover:text-[#ff0008]">
+            taperedx@gmail.com
+          </a>
+        </p>
+      </section>
+
+      <!-- 6. FLOATING BOTTOM NAVIGATION DOCK (Home, Shop, WhatsApp — NO Cart) -->
+      <nav
+        aria-label="Mobile bottom navigation"
+        class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-[390px] rounded-full bg-[#141418]/92 backdrop-blur-xl border border-white/15 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.75)]"
+        style="margin-bottom: var(--sab)"
+      >
+        <div class="relative grid grid-cols-3 items-center">
+          <!-- Sliding Active Pill -->
+          <div
+            id="dock-pill"
+            class="pointer-events-none absolute inset-y-0 left-0 w-1/3 rounded-full bg-[#ff0008] transition-transform duration-300 ease-out"
+          ></div>
+
+          <a
+            href="#hero"
+            data-dock="home"
+            class="dock-link relative z-10 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-white active:scale-95 transition-transform"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+            </svg>
+            <span>Home</span>
+          </a>
+
+          <a
+            href="#shop"
+            data-dock="shop"
+            class="dock-link relative z-10 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-zinc-300 active:scale-95 transition-transform"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            <span>Shop</span>
+          </a>
+
+          <button
+            type="button"
+            id="dock-whatsapp"
+            data-dock="whatsapp"
+            class="dock-link relative z-10 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold text-zinc-300 active:scale-95 transition-transform"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+            <span>WhatsApp</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- 7. QUICK SEARCH OVERLAY -->
+      <div
+        id="search-modal"
+        class="fixed inset-0 z-50 hidden items-start justify-center bg-black/80 backdrop-blur-md p-4 pt-14"
+      >
+        <div
+          class="w-full max-w-[400px] rounded-3xl bg-[#141418] border border-white/15 p-4 shadow-2xl"
+        >
+          <div class="flex items-center gap-2 border-b border-white/10 pb-3">
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search Pulse X, Velocity, Running..."
+              class="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none"
+            />
+            <button
+              type="button"
+              id="close-search-btn"
+              class="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white active:scale-95"
+            >
+              Close
+            </button>
+          </div>
+          <div id="search-results" class="mt-3 max-h-72 overflow-y-auto space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- 8. BOTTOM-SHEET ENQUIRY DRAWER -->
+      <div
+        id="enquiry-sheet"
+        class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 backdrop-blur-sm"
+      >
+        <div
+          id="enquiry-panel"
+          class="w-full max-w-[430px] rounded-t-3xl bg-[#141418] border-t border-white/15 p-5 pb-8 shadow-2xl transition-transform duration-300 translate-y-full"
+        >
+          <div class="mx-auto mb-4 h-1 w-12 rounded-full bg-white/25"></div>
+
+          <div class="flex items-center gap-4">
+            <div
+              class="h-24 w-24 shrink-0 rounded-2xl bg-[#f3f3f1] p-2 flex items-center justify-center"
+            >
+              <img
+                id="sheet-img"
+                src=""
+                alt=""
+                class="h-full w-full object-contain"
+              />
+            </div>
+            <div class="min-w-0 flex-1">
+              <p
+                id="sheet-cat"
+                class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ff0008]"
+              ></p>
+              <h3
+                id="sheet-title"
+                class="font-display text-2xl font-bold uppercase text-white truncate"
+              ></h3>
+              <p
+                id="sheet-price"
+                class="font-grotesk text-lg font-bold text-white mt-0.5"
+              ></p>
+              <p id="sheet-color" class="text-[11px] text-zinc-400 mt-0.5"></p>
+            </div>
+            <button
+              type="button"
+              id="close-sheet-btn"
+              aria-label="Close drawer"
+              class="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white active:scale-95"
+            >
+              ✕
+            </button>
+          </div>
+
+          <p id="sheet-desc" class="mt-3 text-xs text-zinc-300 leading-relaxed"></p>
+
+          <!-- UK / EU Size Selector -->
+          <div class="mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+                Select Size (UK / EU)
+              </span>
+              <span id="sheet-selected-size" class="text-xs font-bold text-[#ff0008]"></span>
+            </div>
+            <div id="sheet-sizes" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Optional Colorway Note -->
+          <div class="mt-4">
+            <label
+              for="sheet-note"
+              class="block text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400 mb-1.5"
+            >
+              Colorway / Delivery Note (Optional)
+            </label>
+            <input
+              id="sheet-note"
+              type="text"
+              placeholder="e.g. Need express delivery to Kochi"
+              class="w-full h-10 rounded-xl border border-white/15 bg-[#0a0a0c] px-3 text-xs text-white placeholder-zinc-500 focus:border-[#ff0008] focus:outline-none"
+            />
+          </div>
+
+          <!-- 1-Tap Pre-Filled WhatsApp & Concierge CTAs -->
+          <div class="mt-5 grid grid-cols-1 gap-2.5">
+            <button
+              type="button"
+              id="sheet-whatsapp-btn"
+              class="h-12 rounded-full bg-[#ff0008] text-white font-grotesk text-xs font-bold uppercase tracking-wider shadow-[0_10px_26px_rgba(255,0,8,0.45)] active:scale-95 transition-transform"
+            >
+              Send WhatsApp Enquiry →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const WHATSAPP_NUMBER = '917025844874';
+
+      const UK_TO_EU = {
+        6: 39,
+        7: 41,
+        8: 42,
+        9: 43,
+        10: 44.5,
+        11: 46,
+      };
+
+      const CATEGORIES = [
+        { slug: 'all', name: 'All Drops', image: '/images/hero-1.png' },
+        { slug: 'running', name: 'Running', image: '/images/cat-running.jpg' },
+        { slug: 'lifestyle', name: 'Lifestyle', image: '/images/cat-lifestyle.jpg' },
+        { slug: 'basketball', name: 'Basketball', image: '/images/cat-basketball.jpg' },
+        { slug: 'training', name: 'Training', image: '/images/cat-training.jpg' },
+        { slug: 'casual', name: 'Casual', image: '/images/cat-casual.jpg' },
+      ];
+
+      const PRODUCTS = [
+        {
+          id: 'pulse-x',
+          name: 'Pulse X',
+          category: 'lifestyle',
+          badge: 'NEW',
+          price: 5499,
+          color: 'Crimson / Obsidian',
+          image: '/images/hero-1.png',
+          sizes: [6, 7, 8, 9, 10, 11],
+          description:
+            'Sculpted street-ready midsole with breathable engineered knit and bold crimson DNA.',
+        },
+        {
+          id: 'velocity-runner',
+          name: 'Velocity Runner',
+          category: 'running',
+          badge: 'BESTSELLER',
+          price: 4999,
+          color: 'Solar Red / White',
+          image: '/images/hero-2.png',
+          sizes: [6, 7, 8, 9, 10],
+          description:
+            'Carbon-infused propulsion plate tuned for marathon pace and asphalt responsiveness.',
+        },
+        {
+          id: 'obsidian-fury',
+          name: 'Obsidian Fury',
+          category: 'basketball',
+          badge: 'LIMITED',
+          price: 6299,
+          color: 'Stealth Black / Crimson',
+          image: '/images/hero-3.png',
+          sizes: [7, 8, 9, 10, 11],
+          description:
+            'High-impact court lockdown with multi-directional outsole grip and ankle support.',
+        },
+        {
+          id: 'velocity-lite',
+          name: 'Velocity Lite',
+          category: 'training',
+          badge: 'NEW',
+          price: 4499,
+          color: 'Chalk White / Red',
+          image: '/images/hero-4.png',
+          sizes: [6, 7, 8, 9, 10],
+          description:
+            'Featherweight lateral stability built for high-intensity gym and street sessions.',
+        },
+        {
+          id: 'urban-flex',
+          name: 'Urban Flex',
+          category: 'casual',
+          badge: '',
+          price: 5499,
+          color: 'Concrete Grey / Black',
+          image: '/images/hero-5.png',
+          sizes: [6, 7, 8, 9, 10, 11],
+          description:
+            'Minimalist everyday silhouette with cloud-soft dual-density foam cushioning.',
+        },
+        {
+          id: 'storm-runner',
+          name: 'Storm Runner',
+          category: 'running',
+          badge: 'NEW',
+          price: 5499,
+          color: 'Ash Grey / Red',
+          image: '/images/hero-2.png',
+          sizes: [7, 8, 9, 10],
+          description:
+            'Weather-resistant ripstop upper paired with high-rebound heel geometry.',
+        },
+      ];
+
+      const HERO_DROPS = PRODUCTS.slice(0, 4);
+      let heroIdx = 0;
+      let activeCategory = 'all';
+      let sheetProduct = null;
+      let sheetSize = 8;
+
+      function formatINR(val) {
+        return '₹' + Number(val).toLocaleString('en-IN');
+      }
+
+      function openWhatsApp(message) {
+        const url =
+          'https://wa.me/' +
+          WHATSAPP_NUMBER +
+          '?text=' +
+          encodeURIComponent(message);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      // HERO SWITCHER
+      function renderHero(animateDrop = false) {
+        const drop = HERO_DROPS[heroIdx];
+        const imgEl = document.getElementById('hero-shoe-img');
+        document.getElementById('hero-badge').textContent =
+          'DROP 0' + (heroIdx + 1) + ' // ' + (drop.badge || 'FEATURED');
+        document.getElementById('hero-counter').textContent =
+          '0' + (heroIdx + 1) + ' / 0' + HERO_DROPS.length;
+        document.getElementById('hero-cat').textContent =
+          drop.category.toUpperCase() + ' // INDIA';
+        document.getElementById('hero-title').textContent =
+          drop.name.toUpperCase();
+        document.getElementById('hero-price').textContent = formatINR(
+          drop.price
+        );
+        document.getElementById('hero-desc').textContent = drop.description;
+
+        imgEl.src = drop.image;
+        imgEl.alt = drop.name;
+
+        if (animateDrop) {
+          imgEl.classList.remove('animate-float-shoe', 'animate-drop-in');
+          void imgEl.offsetWidth;
+          imgEl.classList.add('animate-drop-in');
+          setTimeout(() => {
+            imgEl.classList.remove('animate-drop-in');
+            imgEl.classList.add('animate-float-shoe');
+          }, 760);
+        }
+
+        const dotsEl = document.getElementById('hero-dots');
+        dotsEl.innerHTML = HERO_DROPS.map((_, i) => {
+          const active = i === heroIdx;
+          return `<button type="button" data-hero-dot="${i}" aria-label="Show drop ${
+            i + 1
+          }" class="h-1.5 rounded-full transition-all duration-300 ${
+            active ? 'w-7 bg-white' : 'w-3 bg-white/35'
+          }"></button>`;
+        }).join('');
+      }
+
+      // Touch swipe on Hero
+      let touchStartX = 0;
+      const heroZone = document.getElementById('hero-swipe-zone');
+      heroZone.addEventListener(
+        'touchstart',
+        (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+        },
+        { passive: true }
+      );
+      heroZone.addEventListener(
+        'touchend',
+        (e) => {
+          const dx = e.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(dx) > 40) {
+            heroIdx =
+              dx < 0
+                ? (heroIdx + 1) % HERO_DROPS.length
+                : (heroIdx - 1 + HERO_DROPS.length) % HERO_DROPS.length;
+            renderHero(true);
+          }
+        },
+        { passive: true }
+      );
+
+      document.getElementById('hero-next').addEventListener('click', () => {
+        heroIdx = (heroIdx + 1) % HERO_DROPS.length;
+        renderHero(true);
+      });
+      document.getElementById('hero-prev').addEventListener('click', () => {
+        heroIdx = (heroIdx - 1 + HERO_DROPS.length) % HERO_DROPS.length;
+        renderHero(true);
+      });
+      document.getElementById('hero-dots').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-hero-dot]');
+        if (!btn) return;
+        heroIdx = Number(btn.getAttribute('data-hero-dot'));
+        renderHero(true);
+      });
+      document
+        .getElementById('hero-enquire-btn')
+        .addEventListener('click', () => {
+          openEnquirySheet(HERO_DROPS[heroIdx]);
+        });
+
+      // CATEGORIES
+      function renderCategories() {
+        const strip = document.getElementById('category-strip');
+        strip.innerHTML = CATEGORIES.map((cat) => {
+          const active = cat.slug === activeCategory;
+          return `
+            <button
+              type="button"
+              data-cat="${cat.slug}"
+              class="snap-start shrink-0 flex items-center gap-2 rounded-2xl border px-3 py-2 active:scale-95 transition-all ${
+                active
+                  ? 'border-[#ff0008] bg-[#ff0008] text-white shadow-[0_6px_18px_rgba(255,0,8,0.35)]'
+                  : 'border-white/12 bg-[#141418] text-zinc-200'
+              }"
+            >
+              <img src="${cat.image}" alt="${cat.name}" class="h-7 w-7 rounded-lg object-cover bg-white/10" />
+              <span class="text-xs font-bold uppercase tracking-wider whitespace-nowrap">${cat.name}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      document
+        .getElementById('category-strip')
+        .addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-cat]');
+          if (!btn) return;
+          activeCategory = btn.getAttribute('data-cat');
+          renderCategories();
+          renderProducts();
+        });
+
+      // PRODUCT FEED (2-COLUMN)
+      function renderProducts() {
+        const list =
+          activeCategory === 'all'
+            ? PRODUCTS
+            : PRODUCTS.filter((p) => p.category === activeCategory);
+
+        document.getElementById('feed-count').textContent =
+          list.length + (list.length === 1 ? ' Drop' : ' Drops');
+
+        const grid = document.getElementById('product-grid');
+        grid.innerHTML = list
+          .map(
+            (p) => `
+          <article
+            data-product-id="${p.id}"
+            class="product-card group rounded-2xl bg-[#0a0a0c] border border-white/10 overflow-hidden active:scale-95 transition-transform cursor-pointer"
+          >
+            <div class="relative aspect-[4/3] bg-[#f3f3f1] flex items-center justify-center p-3">
+              ${
+                p.badge
+                  ? `<span class="absolute top-2 left-2 rounded-full bg-[#ff0008] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">${p.badge}</span>`
+                  : ''
+              }
+              <img src="${p.image}" alt="${p.name}" loading="lazy" class="h-[88%] w-[88%] object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.2)]" />
+            </div>
+            <div class="p-3">
+              <p class="text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-400">${p.category}</p>
+              <h3 class="font-grotesk text-sm font-bold text-white truncate mt-0.5">${p.name}</h3>
+              <div class="mt-2 flex items-center justify-between">
+                <span class="text-xs font-bold text-white">${formatINR(p.price)}</span>
+                <span class="rounded-full bg-[#ff0008]/15 border border-[#ff0008]/40 px-2 py-0.5 text-[9px] font-bold uppercase text-[#ff0008]">Enquire</span>
+              </div>
+            </div>
+          </article>
+        `
+          )
+          .join('');
+      }
+
+      document.getElementById('product-grid').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-product-id]');
+        if (!card) return;
+        const id = card.getAttribute('data-product-id');
+        const prod = PRODUCTS.find((p) => p.id === id);
+        if (prod) openEnquirySheet(prod);
+      });
+
+      // SPOTLIGHT CARDS -> FILTER & SCROLL
+      document.querySelectorAll('.spotlight-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          activeCategory = card.getAttribute('data-spotlight');
+          renderCategories();
+          renderProducts();
+          document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      // BOTTOM-SHEET ENQUIRY DRAWER
+      function openEnquirySheet(product) {
+        sheetProduct = product;
+        sheetSize = product.sizes[0] || 8;
+        document.getElementById('sheet-img').src = product.image;
+        document.getElementById('sheet-img').alt = product.name;
+        document.getElementById('sheet-cat').textContent =
+          product.category.toUpperCase() + ' // TAPEREDX.IN';
+        document.getElementById('sheet-title').textContent = product.name;
+        document.getElementById('sheet-price').textContent = formatINR(
+          product.price
+        );
+        document.getElementById('sheet-color').textContent =
+          'Colorway: ' + product.color;
+        document.getElementById('sheet-desc').textContent = product.description;
+        document.getElementById('sheet-note').value = '';
+        renderSheetSizes();
+
+        const sheet = document.getElementById('enquiry-sheet');
+        const panel = document.getElementById('enquiry-panel');
+        sheet.classList.remove('hidden');
+        sheet.classList.add('flex');
+        requestAnimationFrame(() => {
+          panel.classList.remove('translate-y-full');
+        });
+      }
+
+      function closeEnquirySheet() {
+        const sheet = document.getElementById('enquiry-sheet');
+        const panel = document.getElementById('enquiry-panel');
+        panel.classList.add('translate-y-full');
+        setTimeout(() => {
+          sheet.classList.add('hidden');
+          sheet.classList.remove('flex');
+        }, 260);
+      }
+
+      function renderSheetSizes() {
+        if (!sheetProduct) return;
+        const eu = UK_TO_EU[sheetSize] || Math.round(sheetSize + 34);
+        document.getElementById('sheet-selected-size').textContent =
+          'UK ' + sheetSize + ' / EU ' + eu;
+
+        const wrap = document.getElementById('sheet-sizes');
+        wrap.innerHTML = sheetProduct.sizes
+          .map((sz) => {
+            const active = sz === sheetSize;
+            const euVal = UK_TO_EU[sz] || Math.round(sz + 34);
+            return `
+            <button
+              type="button"
+              data-uk="${sz}"
+              class="min-w-[58px] rounded-xl border px-2.5 py-1.5 text-center active:scale-95 transition-all ${
+                active
+                  ? 'border-[#ff0008] bg-[#ff0008] text-white'
+                  : 'border-white/15 bg-[#0a0a0c] text-zinc-200'
+              }"
+            >
+              <span class="block text-xs font-bold leading-tight">UK ${sz}</span>
+              <span class="block text-[9px] opacity-80 leading-tight">EU ${euVal}</span>
+            </button>
+          `;
+          })
+          .join('');
+      }
+
+      document.getElementById('sheet-sizes').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-uk]');
+        if (!btn) return;
+        sheetSize = Number(btn.getAttribute('data-uk'));
+        renderSheetSizes();
+      });
+
+      document
+        .getElementById('close-sheet-btn')
+        .addEventListener('click', closeEnquirySheet);
+      document
+        .getElementById('enquiry-sheet')
+        .addEventListener('click', (e) => {
+          if (e.target.id === 'enquiry-sheet') closeEnquirySheet();
+        });
+
+      document
+        .getElementById('sheet-whatsapp-btn')
+        .addEventListener('click', () => {
+          if (!sheetProduct) return;
+          const euVal = UK_TO_EU[sheetSize] || Math.round(sheetSize + 34);
+          const note = document.getElementById('sheet-note').value.trim();
+          const msg = [
+            "Hi taperedx.in! I'd like to enquire about this sneaker:",
+            '',
+            '• Model: ' + sheetProduct.name,
+            '• Category: ' + sheetProduct.category,
+            '• Colorway: ' + sheetProduct.color,
+            '• Size: UK ' + sheetSize + ' / EU ' + euVal,
+            '• Price: ' + formatINR(sheetProduct.price),
+            note ? '• Note: ' + note : '',
+            '',
+            'Please confirm stock & delivery details.',
+          ]
+            .filter(Boolean)
+            .join('\n');
+          openWhatsApp(msg);
+        });
+
+      // SEARCH MODAL
+      const searchModal = document.getElementById('search-modal');
+      const searchInput = document.getElementById('search-input');
+      const searchResults = document.getElementById('search-results');
+
+      function renderSearchResults(q) {
+        const term = (q || '').trim().toLowerCase();
+        const matches = term
+          ? PRODUCTS.filter(
+              (p) =>
+                p.name.toLowerCase().includes(term) ||
+                p.category.toLowerCase().includes(term)
+            )
+          : PRODUCTS;
+
+        searchResults.innerHTML = matches
+          .map(
+            (p) => `
+          <button
+            type="button"
+            data-search-id="${p.id}"
+            class="w-full flex items-center gap-3 rounded-2xl bg-[#0a0a0c] border border-white/10 p-2.5 text-left active:scale-95 transition-transform"
+          >
+            <img src="${p.image}" alt="${p.name}" class="h-12 w-12 rounded-xl bg-[#f3f3f1] object-contain p-1 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-white truncate">${p.name}</p>
+              <p class="text-[10px] uppercase tracking-wider text-zinc-400">${p.category} • ${formatINR(p.price)}</p>
+            </div>
+          </button>
+        `
+          )
+          .join('');
+      }
+
+      document
+        .getElementById('open-search-btn')
+        .addEventListener('click', () => {
+          searchModal.classList.remove('hidden');
+          searchModal.classList.add('flex');
+          renderSearchResults('');
+          searchInput.focus();
+        });
+      document
+        .getElementById('close-search-btn')
+        .addEventListener('click', () => {
+          searchModal.classList.add('hidden');
+          searchModal.classList.remove('flex');
+        });
+      searchInput.addEventListener('input', (e) =>
+        renderSearchResults(e.target.value)
+      );
+      searchResults.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-search-id]');
+        if (!btn) return;
+        const prod = PRODUCTS.find(
+          (p) => p.id === btn.getAttribute('data-search-id')
+        );
+        searchModal.classList.add('hidden');
+        searchModal.classList.remove('flex');
+        if (prod) openEnquirySheet(prod);
+      });
+
+      // CONCIERGE & WHATSAPP DOCK
+      const openConcierge = () =>
+        openWhatsApp(
+          'Hi taperedx.in! I would like sneaker sizing & availability assistance.'
+        );
+      document
+        .getElementById('top-concierge-btn')
+        .addEventListener('click', openConcierge);
+      document
+        .getElementById('dock-whatsapp')
+        .addEventListener('click', openConcierge);
+
+      // FLOATING BOTTOM DOCK SCROLL-SPY
+      const dockPill = document.getElementById('dock-pill');
+      const dockLinks = document.querySelectorAll('.dock-link');
+
+      function setDockActive(key) {
+        const idx = key === 'shop' ? 1 : key === 'whatsapp' ? 2 : 0;
+        dockPill.style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+        dockLinks.forEach((el) => {
+          const active = el.getAttribute('data-dock') === key;
+          el.classList.toggle('text-white', active);
+          el.classList.toggle('text-zinc-300', !active);
+        });
+      }
+
+      const spyObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              setDockActive(entry.target.getAttribute('data-spy'));
+            }
+          });
+        },
+        { threshold: 0.35 }
+      );
+      document
+        .querySelectorAll('[data-spy]')
+        .forEach((sec) => spyObserver.observe(sec));
+
+      // Init
+      renderHero(false);
+      renderCategories();
+      renderProducts();
+    </script>
+  </body>
+</html>

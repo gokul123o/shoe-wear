@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Heart,
+  MessageCircle,
   Minus,
   Plus,
   Star,
@@ -157,20 +158,20 @@ function QuickViewContent({ product }: { product: Product }) {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 24, scale: 0.97 }}
         transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-[#EEEEEE] shadow-2xl grid grid-cols-1 md:grid-cols-12 text-[#151515]"
+        className="relative z-10 w-full max-w-4xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl bg-white border border-[#EEEEEE] shadow-2xl grid grid-cols-1 md:grid-cols-12 text-[#151515]"
       >
         <button
           type="button"
           onClick={closeQuickView}
           aria-label="Close product quick view"
-          className="absolute top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-[#F7F7F7] text-[#151515] hover:bg-[#E50914] hover:text-white transition-colors cursor-pointer"
+          className="absolute top-3.5 right-3.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 border border-[#EEEEEE] text-[#151515] hover:bg-[#E50914] hover:text-white transition-colors cursor-pointer"
         >
           <X className="h-4 w-4" />
         </button>
 
         {/* Left: Product Visual Stage */}
-        <div className="md:col-span-6 bg-[#F7F7F7] p-6 sm:p-8 flex flex-col justify-between relative">
-          <div className="relative flex items-center justify-center aspect-[4/3] rounded-2xl sneaker-frame overflow-hidden my-auto">
+        <div className="md:col-span-6 bg-[#F7F7F7] p-4 sm:p-8 flex flex-col justify-between relative">
+          <div className="relative flex items-center justify-center aspect-[16/10] md:aspect-[4/3] max-h-[210px] md:max-h-none rounded-2xl sneaker-frame overflow-hidden my-auto">
             {galleryImages.length > 1 && (
               <button
                 type="button"
@@ -345,9 +346,9 @@ function QuickViewContent({ product }: { product: Product }) {
             </div>
           </div>
 
-          {/* Quantity + Add to Bag + Wishlist */}
-          <div className="pt-4 border-t border-[#EEEEEE] flex items-center gap-3">
-            <div className="flex items-center rounded-full border border-[#EEEEEE] bg-[#F7F7F7] px-2 h-12">
+          {/* Quantity + Enquire on WhatsApp + Wishlist */}
+          <div className="pt-4 border-t border-[#EEEEEE] flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="flex items-center rounded-full border border-[#EEEEEE] bg-[#F7F7F7] px-1.5 h-12 shrink-0">
               <button
                 type="button"
                 aria-label="Decrease quantity"
@@ -356,7 +357,7 @@ function QuickViewContent({ product }: { product: Product }) {
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="w-7 text-center text-sm font-bold text-[#151515] tabular-nums">
+              <span className="w-6 text-center text-sm font-bold text-[#151515] tabular-nums">
                 {quantity}
               </span>
               <button
@@ -377,9 +378,12 @@ function QuickViewContent({ product }: { product: Product }) {
               type="button"
               disabled={isOutOfStock}
               onClick={handleWhatsAppEnquire}
-              className="flex-1 h-12 rounded-full bg-[#E50914] text-sm font-bold text-white hover:bg-[#C9000D] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex-1 min-w-[215px] h-12 px-5 inline-flex items-center justify-center gap-2 rounded-full bg-[#E50914] text-xs sm:text-sm font-bold tracking-wide text-white whitespace-nowrap shadow-[0_10px_24px_rgba(229,9,20,0.28)] hover:bg-[#C9000D] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              {isOutOfStock ? 'Out of Stock' : 'Enquire on WhatsApp'}
+              <MessageCircle className="h-4 w-4 shrink-0" />
+              <span>
+                {isOutOfStock ? 'Out of Stock' : 'Enquire on WhatsApp'}
+              </span>
             </button>
 
             <button
