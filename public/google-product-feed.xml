@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:g="http://base.google.com/ns/1.0" version="2.0">
+  <channel>
+    <title>TaperedX India Product Feed</title>
+    <link>https://taperedx.in</link>
+    <description>Official product feed for TaperedX sneakers, sports shoes and jerseys in India.</description>
+    <item>
+      <g:id>TPX-VEL-001</g:id>
+      <g:title>Velocity Runner</g:title>
+      <g:description>Engineered with dual-density nitrogen foam and a sculpted breathable monofilament mesh upper for effortless long-distance speed.</g:description>
+      <g:link>https://taperedx.in/product/velocity-runner-x1</g:link>
+      <g:image_link>https://taperedx.in/images/taperedx-logo.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>4999.00 INR</g:price>
+      <g:brand>Taperedx</g:brand>
+      <g:size>6,7,8,9,10,11</g:size>
+    </item>
+    <item>
+      <g:id>TPX-FUR-002</g:id>
+      <g:title>Obsidian Fury</g:title>
+      <g:description>Aggressive rocker geometry with a full-length carbon fiber plate and crimson energy pods for marathon PRs.</g:description>
+      <g:link>https://taperedx.in/product/obsidian-fury</g:link>
+      <g:image_link>https://taperedx.in/images/hero-2.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>5999.00 INR</g:price>
+      <g:brand>Taperedx</g:brand>
+      <g:size>6,8,9,10,11,7</g:size>
+    </item>
+    <item>
+      <g:id>TPX-AER-003</g:id>
+      <g:title>Velocity Lite</g:title>
+      <g:description>Supple suede overlays and breathable knit panels resting on an ultra-soft sculpted midsole for 16-hour daily comfort.</g:description>
+      <g:link>https://taperedx.in/product/velocity-lite</g:link>
+      <g:image_link>https://taperedx.in/images/hero-3.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>5499.00 INR</g:price>
+      <g:brand>Taperedx</g:brand>
+      <g:size>6,7,8,9,10,11</g:size>
+    </item>
+    <item>
+      <g:id>TPX-PLS-004</g:id>
+      <g:title>Pulse X</g:title>
+      <g:description>Flat-heel lateral stability combined with flexible forefoot grooves for heavy lifts, box jumps, and agility drills.</g:description>
+      <g:link>https://taperedx.in/product/pulse-x</g:link>
+      <g:image_link>https://taperedx.in/images/hero-4.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>6499.00 INR</g:price>
+      <g:brand>Taperedx</g:brand>
+      <g:size>6,7,8,9,10,11</g:size>
+    </item>
+    <item>
+      <g:id>TPX-PRO-005</g:id>
+      <g:title>Pro Max</g:title>
+      <g:description>Maximum impact absorption paired with iridescent heel stabilization for athletes who demand explosive rebound.</g:description>
+      <g:link>https://taperedx.in/product/pro-max-hyperion</g:link>
+      <g:image_link>https://taperedx.in/images/hero-5.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>6499.00 INR</g:price>
+      <g:brand>Taperedx</g:brand>
+      <g:size>7,8,10,11,6</g:size>
+    </item>
+    <item>
+      <g:id>TPX-STM-006</g:id>
+      <g:title>Storm Runner</g:title>
+      <g:description>Weather-sealed ballistic knit meets responsive heel cushioning. Built to command wet tarmac and late-night city miles.</g:description>
+      <g:link>https://taperedx.in/product/storm-runner</g:link>
+      <g:image_link>https://taperedx.in/images/hero-4.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>5499.00 INR</g:price>
+      <g:brand>Taperedx</g:brand>
+      <g:size>6,7,8,9,10,11</g:size>
+    </item>
+    <item>
+      <g:id>TPX-URB-007</g:id>
+      <g:title>Urban Flex</g:title>
+      <g:description>A sleek lifestyle-performance hybrid featuring adaptive heel lockdown and an ultra-clean architectural sole profile.</g:description>
+      <g:link>https://taperedx.in/product/urban-flex</g:link>
+      <g:image_link>https://taperedx.in/images/hero-2.jpg</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>5499.00 INR</g:price>
+      <g:brand>Taperedx</g:brand>
+      <g:size>6,7,8,9,10,11</g:size>
+    </item>
+    <item>
+      <g:id>KITS-MUN-1999</g:id>
+      <g:title>1999 Treble Retro Jersey</g:title>
+      <g:description>Heavyweight crimson-and-black jacquard retro silhouette with folded polo collar and stitched cuff details.</g:description>
+      <g:link>https://taperedx.in/product/manchester-1999-retro</g:link>
+      <g:image_link>https://taperedx.in/images/jersey-3.png</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>1899.00 INR</g:price>
+      <g:brand>KITS.DEX</g:brand>
+      <g:size>36,38,40,42,44</g:size>
+    </item>
+    <item>
+      <g:id>KITS-RMA-2526</g:id>
+      <g:title>2025/26 Home Jersey</g:title>
+      <g:description>Crisp white breathable jacquard match jersey with subtle gold-and-black collar trim and authentic woven crest detailing.</g:description>
+      <g:link>https://taperedx.in/product/real-madrid-25-26-home</g:link>
+      <g:image_link>https://taperedx.in/images/jersey-1.png</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>1499.00 INR</g:price>
+      <g:brand>KITS.DEX</g:brand>
+      <g:size>36,38,40,42,44</g:size>
+    </item>
+    <item>
+      <g:id>KITS-FRA-1998</g:id>
+      <g:title>1998 Retro Home Jersey</g:title>
+      <g:description>Iconic royal blue &amp; navy heritage knit featuring classic horizontal chest stripes and vintage collar architecture.</g:description>
+      <g:link>https://taperedx.in/product/france-1998-retro-home</g:link>
+      <g:image_link>https://taperedx.in/images/jersey-2.png</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>1799.00 INR</g:price>
+      <g:brand>KITS.DEX</g:brand>
+      <g:size>36,38,40,42,44</g:size>
+    </item>
+  </channel>
+</rss>

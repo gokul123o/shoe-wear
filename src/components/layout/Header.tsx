@@ -47,7 +47,7 @@ export function Header() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const isCatalogView = activeView === 'catalog';
+  const isCatalogView = activeView !== 'sneakers' && activeView !== 'jersey';
 
   const handleGenderNav = (gender: GenderTarget | 'all') => {
     openCatalogPage({ gender });

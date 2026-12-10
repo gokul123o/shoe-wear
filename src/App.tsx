@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import Lenis from 'lenis';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
@@ -7,7 +7,6 @@ import { Check } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { Header } from './components/layout/Header';
-import { SearchOverlay } from './components/layout/SearchOverlay';
 import { Footer } from './components/layout/Footer';
 import { HeroSection } from './components/home/HeroSection';
 import { CategorySection } from './components/home/CategorySection';
@@ -16,14 +15,63 @@ import { BrandStory } from './components/home/BrandStory';
 import { PromotionalSection } from './components/home/PromotionalSection';
 import { NewArrivals } from './components/home/NewArrivals';
 import { CommunitySection } from './components/home/CommunitySection';
-import { JerseyExperience } from './components/jersey/JerseyExperience';
-import { CatalogPage } from './components/catalog/CatalogPage';
-import { JerseyEnquiryModal } from './components/jersey/JerseyEnquiryModal';
-import { ProductQuickView } from './components/products/ProductQuickView';
-import { WishlistDrawer } from './components/wishlist/WishlistDrawer';
-import { AuthModal } from './components/auth/AuthModal';
-import { AccountDrawer } from './components/account/AccountDrawer';
-import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
+import { SeoManager } from './components/seo/SeoManager';
+
+const SearchOverlay = lazy(() =>
+  import('./components/layout/SearchOverlay').then((m) => ({
+    default: m.SearchOverlay,
+  }))
+);
+const JerseyExperience = lazy(() =>
+  import('./components/jersey/JerseyExperience').then((m) => ({
+    default: m.JerseyExperience,
+  }))
+);
+const CatalogPage = lazy(() =>
+  import('./components/catalog/CatalogPage').then((m) => ({
+    default: m.CatalogPage,
+  }))
+);
+const ProductDetailPage = lazy(() =>
+  import('./components/products/ProductDetailPage').then((m) => ({
+    default: m.ProductDetailPage,
+  }))
+);
+const InfoPage = lazy(() =>
+  import('./components/pages/InfoPage').then((m) => ({
+    default: m.InfoPage,
+  }))
+);
+const JerseyEnquiryModal = lazy(() =>
+  import('./components/jersey/JerseyEnquiryModal').then((m) => ({
+    default: m.JerseyEnquiryModal,
+  }))
+);
+const ProductQuickView = lazy(() =>
+  import('./components/products/ProductQuickView').then((m) => ({
+    default: m.ProductQuickView,
+  }))
+);
+const WishlistDrawer = lazy(() =>
+  import('./components/wishlist/WishlistDrawer').then((m) => ({
+    default: m.WishlistDrawer,
+  }))
+);
+const AuthModal = lazy(() =>
+  import('./components/auth/AuthModal').then((m) => ({
+    default: m.AuthModal,
+  }))
+);
+const AccountDrawer = lazy(() =>
+  import('./components/account/AccountDrawer').then((m) => ({
+    default: m.AccountDrawer,
+  }))
+);
+const AdminDashboardModal = lazy(() =>
+  import('./components/admin/AdminDashboardModal').then((m) => ({
+    default: m.AdminDashboardModal,
+  }))
+);
 
 function ToastBanner() {
   const { toastMessage, activeView } = useStore();
@@ -86,42 +134,59 @@ function StorefrontContent() {
         isJersey ? 'bg-[#04060d] text-white' : 'bg-white text-[#151515]'
       }`}
     >
+      <SeoManager />
       <Header />
 
-      {isJersey ? (
-        <main className="flex-1">
-          <JerseyExperience />
-        </main>
-      ) : activeView === 'catalog' ? (
-        <>
+      <Suspense fallback={null}>
+        {isJersey ? (
           <main className="flex-1">
-            <CatalogPage />
+            <JerseyExperience />
           </main>
-          <Footer />
-        </>
-      ) : (
-        <>
-          <main className="flex-1">
-            <HeroSection />
-            <CategorySection />
-            <TrendingProducts />
-            <BrandStory />
-            <PromotionalSection />
-            <NewArrivals />
-            <CommunitySection />
-          </main>
-          <Footer />
-        </>
-      )}
+        ) : activeView === 'catalog' ? (
+          <>
+            <main className="flex-1">
+              <CatalogPage />
+            </main>
+            <Footer />
+          </>
+        ) : activeView === 'product' ? (
+          <>
+            <main className="flex-1">
+              <ProductDetailPage />
+            </main>
+            <Footer />
+          </>
+        ) : activeView === 'about' || activeView === 'contact' ? (
+          <>
+            <main className="flex-1">
+              <InfoPage mode={activeView} />
+            </main>
+            <Footer />
+          </>
+        ) : (
+          <>
+            <main className="flex-1">
+              <HeroSection />
+              <CategorySection />
+              <TrendingProducts />
+              <BrandStory />
+              <PromotionalSection />
+              <NewArrivals />
+              <CommunitySection />
+            </main>
+            <Footer />
+          </>
+        )}
 
-      {/* Global Interactive Overlays & Drawers */}
-      <JerseyEnquiryModal />
-      <ProductQuickView />
-      <WishlistDrawer />
-      <SearchOverlay />
-      <AuthModal />
-      <AccountDrawer />
-      <AdminDashboardModal />
+        {/* Global Interactive Overlays & Drawers */}
+        <JerseyEnquiryModal />
+        <ProductQuickView />
+        <WishlistDrawer />
+        <SearchOverlay />
+        <AuthModal />
+        <AccountDrawer />
+        <AdminDashboardModal />
+      </Suspense>
       <ToastBanner />
     </div>
   );

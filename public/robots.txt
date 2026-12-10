@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /images/
+Allow: /assets/
+Disallow: /admin
+Disallow: /account
+Disallow: /checkout
+Disallow: /cart
+Disallow: /login
+
+Sitemap: https://taperedx.in/sitemap.xml

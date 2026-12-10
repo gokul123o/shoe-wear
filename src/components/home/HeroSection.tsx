@@ -249,6 +249,10 @@ export function HeroSection() {
                   <img
                     src={activeImage}
                     alt={activeProduct?.name ?? 'TaperedX featured sneaker'}
+                    width={700}
+                    height={480}
+                    fetchPriority="high"
+                    decoding="async"
                     draggable={false}
                     className="w-full h-auto max-h-[300px] sm:max-h-[400px] lg:max-h-[480px] object-contain drop-shadow-[0_32px_44px_rgba(40,0,5,0.58)]"
                   />

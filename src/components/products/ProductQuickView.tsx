@@ -23,6 +23,7 @@ function QuickViewContent({ product }: { product: Product }) {
     products,
     openQuickView,
     closeQuickView,
+    openProductPage,
     toggleWishlist,
     isInWishlist,
   } = useStore();
@@ -395,6 +396,19 @@ function QuickViewContent({ product }: { product: Product }) {
                 className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`}
               />
             </button>
+          </div>
+
+          <div className="pt-2 flex justify-end">
+            <a
+              href={`/product/${encodeURIComponent(product.slug)}`}
+              onClick={(e) => {
+                e.preventDefault();
+                openProductPage(product);
+              }}
+              className="text-xs font-bold text-[#777777] hover:text-[#E50914] transition-colors"
+            >
+              View Full Product Page →
+            </a>
           </div>
 
           {/* Related Products */}

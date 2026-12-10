@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { BRAND_CONFIG } from '../../config/brand';
 import { useAuth } from '../../context/AuthContext';
+import { useStore } from '../../context/StoreContext';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { BrandLogo } from './BrandLogo';
 
@@ -9,6 +10,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Footer() {
   const { isAuthenticated, openAccount, openAuthModal } = useAuth();
+  const { setActiveView, openCatalogPage } = useStore();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
@@ -177,7 +179,11 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href={`mailto:${BRAND_CONFIG.supportEmail}`}
+                  href="/contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setActiveView('contact');
+                  }}
                   className="hover:text-white transition-colors"
                 >
                   Contact Support
@@ -202,7 +208,11 @@ export function Footer() {
             <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-400">
               <li>
                 <a
-                  href="#our-story"
+                  href="/about"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setActiveView('about');
+                  }}
                   className="hover:text-white transition-colors"
                 >
                   Our Story
@@ -226,7 +236,11 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="#new-arrivals"
+                  href="/new-arrivals"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openCatalogPage({ onlyNewArrivals: true });
+                  }}
                   className="hover:text-white transition-colors"
                 >
                   New Drops

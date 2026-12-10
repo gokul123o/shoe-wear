@@ -30,6 +30,11 @@ import {
 } from '../services/wishlistService';
 import { fetchJerseys } from '../services/jerseyService';
 import type { JerseyItem } from '../types/jersey';
+import {
+  buildCatalogPath,
+  parsePathname,
+  type AppRouteView,
+} from '../utils/routes';
 import type {
   CartItem,
   Category,
@@ -40,7 +45,7 @@ import type {
   ProductVariant,
 } from '../types/product';
 
-export type StorefrontView = 'sneakers' | 'jersey' | 'catalog';
+export type StorefrontView = AppRouteView;
 
 export interface OpenCatalogOptions {
   category?: CategorySlug | 'all';
@@ -120,6 +125,8 @@ interface StoreContextValue {
   catalogOnlyNewArrivals: boolean;
   setCatalogOnlyNewArrivals: (val: boolean) => void;
   openCatalogPage: (opts?: OpenCatalogOptions) => void;
+  activeProductSlug: string | null;
+  openProductPage: (product: Product) => void;
 
   // Toast feedback
   toastMessage: string | null;
@@ -140,8 +147,12 @@ function safeReadStorage<T>(key: string, fallback: T): T {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, isConfigured } = useAuth();
 
+  const initialRoute = useMemo(() => parsePathname(window.location.pathname), []);
+
   // View state
-  const [activeView, setActiveView] = useState<StorefrontView>('sneakers');
+  const [activeView, setActiveViewState] = useState<StorefrontView>(
+    initialRoute.view
+  );
   const [jerseys, setJerseys] = useState<JerseyItem[]>([]);
   const [enquiryJersey, setEnquiryJersey] = useState<JerseyItem | null>(null);
 
@@ -172,17 +183,79 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const [activeCategory, setActiveCategory] = useState<CategorySlug | 'all'>(
-    'all'
+    initialRoute.category
   );
-  const [activeGender, setActiveGender] = useState<GenderTarget | 'all'>('all');
-  const [catalogOnlyNewArrivals, setCatalogOnlyNewArrivals] = useState(false);
+  const [activeGender, setActiveGender] = useState<GenderTarget | 'all'>(
+    initialRoute.gender
+  );
+  const [catalogOnlyNewArrivals, setCatalogOnlyNewArrivals] = useState(
+    initialRoute.onlyNewArrivals
+  );
+  const [activeProductSlug, setActiveProductSlug] = useState<string | null>(
+    initialRoute.productSlug
+  );
+
+  const setActiveView = useCallback((view: StorefrontView) => {
+    setActiveViewState(view);
+    const targetPath =
+      view === 'jersey'
+        ? '/jerseys'
+        : view === 'about'
+          ? '/about'
+          : view === 'contact'
+            ? '/contact'
+            : view === 'sneakers'
+              ? '/'
+              : window.location.pathname;
+    if (view !== 'catalog' && view !== 'product' && window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const openCatalogPage = useCallback((opts?: OpenCatalogOptions) => {
-    setActiveCategory(opts?.category ?? 'all');
-    setActiveGender(opts?.gender ?? 'all');
-    setCatalogOnlyNewArrivals(Boolean(opts?.onlyNewArrivals));
-    setActiveView('catalog');
+    const nextCategory = opts?.category ?? 'all';
+    const nextGender = opts?.gender ?? 'all';
+    const nextNew = Boolean(opts?.onlyNewArrivals);
+    setActiveCategory(nextCategory);
+    setActiveGender(nextGender);
+    setCatalogOnlyNewArrivals(nextNew);
+    setActiveProductSlug(null);
+    setActiveViewState('catalog');
+
+    const path = buildCatalogPath({
+      category: nextCategory,
+      gender: nextGender,
+      onlyNewArrivals: nextNew,
+    });
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const openProductPage = useCallback((product: Product) => {
+    setActiveProductSlug(product.slug);
+    setActiveViewState('product');
+    setQuickViewProduct(null);
+    const path = `/product/${encodeURIComponent(product.slug)}`;
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parsePathname(window.location.pathname);
+      setActiveViewState(parsed.view);
+      setActiveCategory(parsed.category);
+      setActiveGender(parsed.gender);
+      setCatalogOnlyNewArrivals(parsed.onlyNewArrivals);
+      setActiveProductSlug(parsed.productSlug);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -506,6 +579,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     catalogOnlyNewArrivals,
     setCatalogOnlyNewArrivals,
     openCatalogPage,
+    activeProductSlug,
+    openProductPage,
     toastMessage,
     showToast,
   };
