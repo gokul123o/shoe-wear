@@ -1,10 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { BRAND_CONFIG } from '../../config/brand';
 import { useStore } from '../../context/StoreContext';
 import { buildCatalogPath } from '../../utils/routes';
 
 const SITE_URL = 'https://taperedx.in';
 const DEFAULT_OG_IMAGE = `${SITE_URL}/images/taperedx-logo.jpg`;
+const GA_MEASUREMENT_ID = 'G-0V6103ZJ8V';
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
 
 function setMetaTag(
   attr: 'name' | 'property',
@@ -37,6 +44,7 @@ function toAbsoluteUrl(url?: string | null): string {
 }
 
 export function SeoManager() {
+  const lastTrackedPathRef = useRef<string | null>(null);
   const {
     activeView,
     activeCategory,
@@ -267,6 +275,16 @@ export function SeoManager() {
       script.textContent = JSON.stringify(schema);
       document.head.appendChild(script);
     });
+
+    if (lastTrackedPathRef.current === null) {
+      lastTrackedPathRef.current = canonicalPath;
+    } else if (lastTrackedPathRef.current !== canonicalPath) {
+      lastTrackedPathRef.current = canonicalPath;
+      window.gtag?.('config', GA_MEASUREMENT_ID, {
+        page_path: canonicalPath,
+        page_title: title,
+      });
+    }
   }, [
     activeView,
     activeCategory,
