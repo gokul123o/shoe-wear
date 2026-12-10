@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatPrice } from '../../config/brand';
+import { formatDualSize } from '../../utils/sizing';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import {
@@ -67,7 +68,7 @@ export function AdminDashboardModal() {
   const { refreshCatalog, showToast } = useStore();
 
   const [tab, setTab] = useState<
-    'overview' | 'orders' | 'products' | 'categories'
+    'overview' | 'orders' | 'products' | 'jerseys' | 'categories'
   >('overview');
   const [stats, setStats] = useState<AdminOverviewStats | null>(null);
   const [orders, setOrders] = useState<OrderWithItems[]>([]);
@@ -130,6 +131,27 @@ export function AdminDashboardModal() {
   const [catName, setCatName] = useState('');
   const [catSlug, setCatSlug] = useState('');
   const [catDesc, setCatDesc] = useState('');
+
+  // Jersey form
+  const [selectedJersey, setSelectedJersey] =
+    useState<ProductWithRelations | null>(null);
+  const [jerseyTeam, setJerseyTeam] = useState('');
+  const [jerseySeason, setJerseySeason] = useState('2025/26');
+  const [jerseyName, setJerseyName] = useState('');
+  const [jerseySku, setJerseySku] = useState('');
+  const [jerseyBasePrice, setJerseyBasePrice] = useState('1499');
+  const [jerseySalePrice, setJerseySalePrice] = useState('');
+  const [jerseyDesc, setJerseyDesc] = useState('');
+  const [jerseyActive, setJerseyActive] = useState(true);
+  const [jerseySizes, setJerseySizes] = useState<
+    Array<{ label: 'S' | 'M' | 'L' | 'XL' | 'XXL'; chest: number; stock: number }>
+  >([
+    { label: 'S', chest: 36, stock: 12 },
+    { label: 'M', chest: 38, stock: 15 },
+    { label: 'L', chest: 40, stock: 15 },
+    { label: 'XL', chest: 42, stock: 12 },
+    { label: 'XXL', chest: 44, stock: 10 },
+  ]);
 
   const loadAdminData = async () => {
     setLoading(true);
@@ -232,6 +254,145 @@ export function AdminDashboardModal() {
     setIsNewArrival(p.is_new_arrival);
     setIsBestSeller(p.is_best_seller);
     setIsActive(p.is_active);
+  };
+
+  const jerseyCategory = categories.find(
+    (c) => c.slug.toLowerCase() === 'jersey'
+  );
+  const jerseyProducts = jerseyCategory
+    ? products.filter((p) => p.category_id === jerseyCategory.id)
+    : products.filter((p) => p.sku?.startsWith('KITS-'));
+  const shoeProducts = products.filter(
+    (p) => !jerseyProducts.some((j) => j.id === p.id)
+  );
+
+  const JERSEY_SIZE_PRESETS: Array<{
+    label: 'S' | 'M' | 'L' | 'XL' | 'XXL';
+    chest: number;
+  }> = [
+    { label: 'S', chest: 36 },
+    { label: 'M', chest: 38 },
+    { label: 'L', chest: 40 },
+    { label: 'XL', chest: 42 },
+    { label: 'XXL', chest: 44 },
+  ];
+
+  const populateJerseyForm = (p: ProductWithRelations | null) => {
+    setSelectedJersey(p);
+    if (!p) {
+      setJerseyTeam('');
+      setJerseySeason('2025/26');
+      setJerseyName('');
+      setJerseySku('');
+      setJerseyBasePrice('1499');
+      setJerseySalePrice('');
+      setJerseyDesc('');
+      setJerseyActive(true);
+      setJerseySizes([
+        { label: 'S', chest: 36, stock: 12 },
+        { label: 'M', chest: 38, stock: 15 },
+        { label: 'L', chest: 40, stock: 15 },
+        { label: 'XL', chest: 42, stock: 12 },
+        { label: 'XXL', chest: 44, stock: 10 },
+      ]);
+      return;
+    }
+
+    const [teamPart, seasonPart] = (p.short_description ?? '')
+      .split('·')
+      .map((s) => s.trim());
+    setJerseyTeam(teamPart || '');
+    setJerseySeason(seasonPart || '2025/26');
+    setJerseyName(p.name);
+    setJerseySku(p.sku);
+    setJerseyBasePrice(String(p.base_price));
+    setJerseySalePrice(p.sale_price !== null ? String(p.sale_price) : '');
+    setJerseyDesc(p.description ?? '');
+    setJerseyActive(p.is_active);
+  };
+
+  const toggleJerseySize = (
+    label: 'S' | 'M' | 'L' | 'XL' | 'XXL',
+    chest: number
+  ) => {
+    setJerseySizes((prev) =>
+      prev.some((s) => s.label === label)
+        ? prev.filter((s) => s.label !== label)
+        : [...prev, { label, chest, stock: 15 }].sort(
+            (a, b) => a.chest - b.chest
+          )
+    );
+  };
+
+  const handleSaveJersey = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      let targetCatId = jerseyCategory?.id;
+      if (!targetCatId) {
+        const createdCat = await upsertAdminCategory({
+          name: 'Jersey',
+          slug: 'jersey',
+          description: 'KITS.DEX Football Jerseys',
+        });
+        targetCatId = createdCat.id;
+      }
+
+      const computedSku =
+        jerseySku.trim() || `KITS-${Date.now().toString().slice(-5)}`;
+      const teamLabel = jerseyTeam.trim().toUpperCase() || 'KITS.DEX';
+      const seasonLabel = jerseySeason.trim() || '2025/26';
+      const slugBase = `${teamLabel}-${jerseyName}`
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+      const saved = await upsertAdminProduct({
+        ...(selectedJersey ? { id: selectedJersey.id } : {}),
+        name: jerseyName.trim(),
+        slug: selectedJersey ? selectedJersey.slug : slugBase,
+        sku: computedSku,
+        short_description: `${teamLabel} · ${seasonLabel}`,
+        description: jerseyDesc.trim() || null,
+        base_price: Number(jerseyBasePrice),
+        sale_price: jerseySalePrice ? Number(jerseySalePrice) : null,
+        category_id: targetCatId,
+        gender: 'unisex',
+        is_featured: false,
+        is_new_arrival: true,
+        is_best_seller: false,
+        is_active: jerseyActive,
+      });
+
+      if (!selectedJersey && jerseySizes.length > 0) {
+        for (const sz of jerseySizes) {
+          await upsertAdminVariant({
+            product_id: saved.id,
+            size: sz.chest,
+            color_name: teamLabel,
+            color_code: '#0044FF',
+            sku: `${computedSku}-${sz.label}`,
+            stock_quantity: sz.stock,
+          });
+        }
+      }
+
+      if (uploadFiles.length > 0) {
+        const existingCount = selectedJersey?.product_images.length ?? 0;
+        for (let i = 0; i < uploadFiles.length; i++) {
+          await uploadProductImage(saved.id, uploadFiles[i], {
+            isPrimary: existingCount === 0 && i === 0,
+            displayOrder: existingCount + i,
+          });
+        }
+        setUploadFiles([]);
+        setPreviewUrls([]);
+      }
+
+      showToast(`Saved jersey ${saved.name}`);
+      await Promise.all([loadAdminData(), refreshCatalog()]);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Jersey save failed');
+    }
   };
 
   const toggleDraftSize = (size: number) => {
@@ -542,7 +703,8 @@ export function AdminDashboardModal() {
                   [
                     { id: 'overview', label: 'Overview' },
                     { id: 'orders', label: `Orders (${orders.length})` },
-                    { id: 'products', label: `Products (${products.length})` },
+                    { id: 'products', label: `Shoes (${shoeProducts.length})` },
+                    { id: 'jerseys', label: `Jerseys (${jerseyProducts.length})` },
                     {
                       id: 'categories',
                       label: `Categories (${categories.length})`,
@@ -1068,6 +1230,260 @@ export function AdminDashboardModal() {
                 ))}
               </div>
             </div>
+          ) : tab === 'jerseys' ? (
+            <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+              {/* Left Jersey List */}
+              <div className="lg:col-span-4 border-r border-white/10 overflow-y-auto p-4 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => populateJerseyForm(null)}
+                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#0044FF]/60 bg-[#0044FF]/10 py-2.5 text-xs font-semibold text-blue-200 hover:bg-[#0044FF]/20 cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>New Jersey</span>
+                </button>
+
+                {jerseyProducts.length === 0 && (
+                  <p className="text-xs text-zinc-500 text-center py-4">
+                    No jerseys in database yet. Create your first KITS.DEX jersey!
+                  </p>
+                )}
+
+                {jerseyProducts.map((j) => (
+                  <button
+                    key={j.id}
+                    type="button"
+                    onClick={() => populateJerseyForm(j)}
+                    className={`w-full flex items-center justify-between rounded-xl p-3 text-left transition-colors cursor-pointer ${
+                      selectedJersey?.id === j.id
+                        ? 'bg-[#0044FF]/20 border border-[#0044FF]/60'
+                        : 'bg-[#111218] border border-white/[0.06] hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    <div className="min-w-0 pr-2">
+                      <p className="text-sm font-semibold text-white truncate">
+                        {j.name}
+                      </p>
+                      <p className="text-[11px] text-zinc-400 truncate">
+                        {j.short_description || j.sku} •{' '}
+                        {formatPrice(j.base_price)}
+                      </p>
+                    </div>
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 ${
+                        j.is_active
+                          ? 'bg-emerald-500/15 text-emerald-300'
+                          : 'bg-zinc-700/40 text-zinc-400'
+                      }`}
+                    >
+                      {j.is_active ? 'Active' : 'Archived'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Right Jersey Editor */}
+              <div className="lg:col-span-8 overflow-y-auto p-6 space-y-6">
+                <form onSubmit={handleSaveJersey} className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-bold text-white">
+                      {selectedJersey
+                        ? `Edit Jersey: ${selectedJersey.name}`
+                        : 'Create New Jersey (KITS.DEX)'}
+                    </h3>
+                    {selectedJersey && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await handleDeleteProduct(selectedJersey.id);
+                          populateJerseyForm(null);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs text-rose-400 hover:text-rose-300 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                      <label className={LABEL_CLASS}>Club / Team Name</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="REAL MADRID"
+                        value={jerseyTeam}
+                        onChange={(e) => setJerseyTeam(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Season</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="2025/26"
+                        value={jerseySeason}
+                        onChange={(e) => setJerseySeason(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Jersey Name</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="2025/26 Home Jersey"
+                        value={jerseyName}
+                        onChange={(e) => setJerseyName(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                      <label className={LABEL_CLASS}>SKU</label>
+                      <input
+                        type="text"
+                        placeholder="KITS-RMA-2526"
+                        value={jerseySku}
+                        onChange={(e) => setJerseySku(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Base Price (₹)</label>
+                      <input
+                        type="number"
+                        required
+                        value={jerseyBasePrice}
+                        onChange={(e) => setJerseyBasePrice(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Sale Price (₹)</label>
+                      <input
+                        type="number"
+                        placeholder="Optional"
+                        value={jerseySalePrice}
+                        onChange={(e) => setJerseySalePrice(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className={LABEL_CLASS}>Jersey Description</label>
+                    <textarea
+                      rows={3}
+                      placeholder="Match-grade breathable fabric, embroidered crest..."
+                      value={jerseyDesc}
+                      onChange={(e) => setJerseyDesc(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-[#12141b] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-white/40 focus:outline-none resize-y"
+                    />
+                  </div>
+
+                  {!selectedJersey && (
+                    <div className="rounded-2xl border border-white/10 bg-[#111218] p-4 space-y-3">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-300 block">
+                        Jersey Sizes &amp; Stock
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {JERSEY_SIZE_PRESETS.map((preset) => {
+                          const active = jerseySizes.some(
+                            (s) => s.label === preset.label
+                          );
+                          return (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              onClick={() =>
+                                toggleJerseySize(preset.label, preset.chest)
+                              }
+                              className={`h-9 min-w-[48px] px-3 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                                active
+                                  ? 'border-[#0044FF] bg-[#0044FF] text-white'
+                                  : 'border-white/12 bg-white/[0.03] text-zinc-400 hover:text-white'
+                              }`}
+                            >
+                              {preset.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="rounded-2xl border border-white/10 bg-[#111218] p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
+                        Jersey Images (PNG transparent recommended)
+                      </label>
+                      <label className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs text-zinc-200 cursor-pointer hover:bg-white/10">
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        <span>Choose Image(s)</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          onChange={(e) => handleFilesChange(e.target.files)}
+                        />
+                      </label>
+                    </div>
+
+                    {previewUrls.length > 0 && (
+                      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 pt-1">
+                        {previewUrls.map((src, idx) => (
+                          <div
+                            key={src}
+                            className="relative aspect-square rounded-xl overflow-hidden border border-[#0044FF]/50 bg-[#0b0c10]"
+                          >
+                            <img
+                              src={src}
+                              alt={`Jersey preview ${idx + 1}`}
+                              className="h-full w-full object-contain p-1.5"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveQueuedImage(idx)}
+                              aria-label="Remove queued image"
+                              className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white hover:bg-rose-600 cursor-pointer"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => setJerseyActive((a) => !a)}
+                      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                        jerseyActive
+                          ? 'border-white/40 bg-white/15 text-white'
+                          : 'border-white/10 bg-white/[0.02] text-zinc-400'
+                      }`}
+                    >
+                      <span>{jerseyActive ? 'Active' : 'Archived'}</span>
+                    </button>
+
+                    <button
+                      type="submit"
+                      className="rounded-full bg-[#0044FF] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0033CC] cursor-pointer"
+                    >
+                      {selectedJersey ? 'Update Jersey' : 'Create Jersey'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
           ) : (
             <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
               {/* Left Product List */}
@@ -1087,7 +1503,7 @@ export function AdminDashboardModal() {
                   </p>
                 )}
 
-                {products.map((p) => (
+                {shoeProducts.map((p) => (
                   <button
                     key={p.id}
                     type="button"
@@ -1289,18 +1705,24 @@ export function AdminDashboardModal() {
                           const active = draftSizes.some(
                             (s) => s.size === presetSize
                           );
+                          const dual = formatDualSize(presetSize);
                           return (
                             <button
                               key={presetSize}
                               type="button"
                               onClick={() => toggleDraftSize(presetSize)}
-                              className={`h-8 min-w-[42px] px-2.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                              className={`min-w-[54px] px-2.5 py-1 rounded-lg text-center border transition-colors cursor-pointer ${
                                 active
                                   ? 'border-[#E50914] bg-[#E50914] text-white'
                                   : 'border-white/12 bg-white/[0.03] text-zinc-400 hover:border-white/30 hover:text-white'
                               }`}
                             >
-                              {presetSize}
+                              <span className="block text-[11px] font-bold leading-tight">
+                                {dual.uk}
+                              </span>
+                              <span className="block text-[9px] opacity-75 leading-tight">
+                                {dual.eu}
+                              </span>
                             </button>
                           );
                         })}
@@ -1333,8 +1755,8 @@ export function AdminDashboardModal() {
                               key={item.size}
                               className="flex items-center justify-between gap-1.5 rounded-lg border border-white/10 bg-[#181920] px-2.5 py-1.5"
                             >
-                              <span className="text-xs font-bold text-white">
-                                UK {item.size}
+                              <span className="text-[11px] font-bold text-white">
+                                {formatDualSize(item.size).label}
                               </span>
                               <input
                                 type="number"
@@ -1578,7 +2000,7 @@ export function AdminDashboardModal() {
                               className="flex items-center justify-between rounded-lg bg-[#111218] border border-white/[0.05] px-3 py-1.5 text-xs text-zinc-300"
                             >
                               <span className="truncate pr-2">
-                                UK {v.size} • {v.color_name}
+                                {formatDualSize(v.size).label} • {v.color_name}
                               </span>
                               <div className="flex items-center gap-2 shrink-0">
                                 <button

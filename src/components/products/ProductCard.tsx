@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Eye, Heart, Plus, X } from 'lucide-react';
 import { formatPrice } from '../../config/brand';
+import { formatDualSize } from '../../utils/sizing';
 import { useStore } from '../../context/StoreContext';
 import type { Product, ProductVariant } from '../../types/product';
 import {
@@ -209,7 +210,7 @@ export function ProductCard({ product }: ProductCardProps) {
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#777777]">
-                  Select UK Size
+                  Select Size (UK / EU)
                 </span>
                 <button
                   type="button"
@@ -220,22 +221,30 @@ export function ProductCard({ product }: ProductCardProps) {
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-                {sizesForColor.map((s) => (
-                  <button
-                    key={s.uk_size}
-                    type="button"
-                    disabled={!s.in_stock}
-                    onClick={() => handleSelectSizeAndAdd(s.uk_size)}
-                    className={`h-8 rounded-lg text-xs font-bold transition-colors ${
-                      !s.in_stock
-                        ? 'bg-[#F7F7F7] text-[#BBBBBB] line-through cursor-not-allowed'
-                        : 'bg-[#F7F7F7] text-[#151515] hover:bg-[#E50914] hover:text-white cursor-pointer'
-                    }`}
-                  >
-                    {s.uk_size}
-                  </button>
-                ))}
+              <div className="flex flex-wrap gap-1.5">
+                {sizesForColor.map((s) => {
+                  const dual = formatDualSize(s.uk_size);
+                  return (
+                    <button
+                      key={s.uk_size}
+                      type="button"
+                      disabled={!s.in_stock}
+                      onClick={() => handleSelectSizeAndAdd(s.uk_size)}
+                      className={`min-w-[52px] px-2 py-1 rounded-lg text-center transition-colors ${
+                        !s.in_stock
+                          ? 'bg-[#F7F7F7] text-[#BBBBBB] line-through cursor-not-allowed'
+                          : 'bg-[#F7F7F7] text-[#151515] hover:bg-[#E50914] hover:text-white cursor-pointer'
+                      }`}
+                    >
+                      <span className="block text-[11px] font-bold leading-tight">
+                        {dual.uk}
+                      </span>
+                      <span className="block text-[9px] opacity-75 leading-tight">
+                        {dual.eu}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </motion.div>
           )}

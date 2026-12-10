@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Check, Eye, Heart, Plus, X } from 'lucide-react';
 import { formatPrice } from '../../config/brand';
+import { formatDualSize } from '../../utils/sizing';
 import { useStore } from '../../context/StoreContext';
 import type { CategorySlug, Product } from '../../types/product';
 import {
@@ -197,7 +198,7 @@ function DropGalleryTile({
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#555555]">
-                  Select UK Size → WhatsApp
+                  Select Size (UK / EU) → WhatsApp
                 </span>
                 <button
                   type="button"
@@ -209,21 +210,29 @@ function DropGalleryTile({
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {sizesForColor.map((s) => (
-                  <button
-                    key={s.uk_size}
-                    type="button"
-                    disabled={!s.in_stock}
-                    onClick={() => handleEnquireSize(s.uk_size)}
-                    className={`h-8 min-w-[38px] px-2 text-xs font-bold transition-colors ${
-                      !s.in_stock
-                        ? 'bg-[#EAEAE6] text-[#AAAAAA] line-through cursor-not-allowed'
-                        : 'bg-[#EAEAE6] text-[#151515] hover:bg-[#E50914] hover:text-white cursor-pointer'
-                    }`}
-                  >
-                    {s.uk_size}
-                  </button>
-                ))}
+                {sizesForColor.map((s) => {
+                  const dual = formatDualSize(s.uk_size);
+                  return (
+                    <button
+                      key={s.uk_size}
+                      type="button"
+                      disabled={!s.in_stock}
+                      onClick={() => handleEnquireSize(s.uk_size)}
+                      className={`min-w-[52px] px-2 py-1 text-center transition-colors ${
+                        !s.in_stock
+                          ? 'bg-[#EAEAE6] text-[#AAAAAA] line-through cursor-not-allowed'
+                          : 'bg-[#EAEAE6] text-[#151515] hover:bg-[#E50914] hover:text-white cursor-pointer'
+                      }`}
+                    >
+                      <span className="block text-[11px] font-bold leading-tight">
+                        {dual.uk}
+                      </span>
+                      <span className="block text-[9px] opacity-75 leading-tight">
+                        {dual.eu}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </motion.div>
           )}

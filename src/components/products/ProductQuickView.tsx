@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatPrice } from '../../config/brand';
+import { formatDualSize } from '../../utils/sizing';
 import { useStore } from '../../context/StoreContext';
 import type { Product, ProductVariant } from '../../types/product';
 import {
@@ -290,7 +291,9 @@ function QuickViewContent({ product }: { product: Product }) {
             {/* Size Selector */}
             <div className="mt-5">
               <div className="flex items-center justify-between text-xs mb-2">
-                <span className="font-semibold text-[#777777]">Size (UK):</span>
+                <span className="font-semibold text-[#777777]">
+                  Size (UK / EU):
+                </span>
                 <span
                   className={
                     isOutOfStock
@@ -306,6 +309,7 @@ function QuickViewContent({ product }: { product: Product }) {
               <div className="flex flex-wrap gap-2">
                 {availableSizesForColor.map((sizeObj) => {
                   const isSelected = selectedSize === sizeObj.uk_size;
+                  const dual = formatDualSize(sizeObj.uk_size);
                   return (
                     <button
                       key={sizeObj.uk_size}
@@ -315,7 +319,7 @@ function QuickViewContent({ product }: { product: Product }) {
                         setSelectedSize(sizeObj.uk_size);
                         setQuantity(1);
                       }}
-                      className={`h-10 min-w-[46px] px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                      className={`min-w-[60px] px-3 py-1.5 rounded-xl text-center transition-all ${
                         !sizeObj.in_stock
                           ? 'border border-[#EEEEEE] bg-[#F7F7F7] text-[#BBBBBB] line-through cursor-not-allowed'
                           : isSelected
@@ -323,7 +327,16 @@ function QuickViewContent({ product }: { product: Product }) {
                             : 'border border-[#EEEEEE] bg-[#F7F7F7] text-[#151515] hover:border-[#E50914] hover:text-[#E50914] cursor-pointer'
                       }`}
                     >
-                      {sizeObj.uk_size}
+                      <span className="block text-xs font-bold leading-tight">
+                        {dual.uk}
+                      </span>
+                      <span
+                        className={`block text-[10px] leading-tight ${
+                          isSelected ? 'text-white/85' : 'text-[#777777]'
+                        }`}
+                      >
+                        {dual.eu}
+                      </span>
                     </button>
                   );
                 })}

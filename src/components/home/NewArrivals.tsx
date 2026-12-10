@@ -8,6 +8,7 @@ import {
   Heart,
 } from 'lucide-react';
 import { formatPrice } from '../../config/brand';
+import { formatDualSize } from '../../utils/sizing';
 import { useStore } from '../../context/StoreContext';
 import {
   buildSneakerEnquiryMessage,
@@ -189,21 +190,22 @@ export function NewArrivals() {
                 {formatPrice(displayPrice)}
               </p>
 
-              {/* Compact UK Size Selector */}
+              {/* Compact UK / EU Size Selector */}
               <div className="mt-6">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#666666] mb-2.5">
-                  Select UK Size
+                  Select Size (UK / EU)
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {activeProduct.sizes.map((s) => {
                     const isSelected = chosenSize === s.uk_size;
+                    const dual = formatDualSize(s.uk_size);
                     return (
                       <button
                         key={s.uk_size}
                         type="button"
                         disabled={!s.in_stock}
                         onClick={() => setSelectedSize(s.uk_size)}
-                        className={`h-9 min-w-[44px] px-2.5 text-xs font-bold border transition-colors ${
+                        className={`min-w-[58px] px-2.5 py-1.5 text-center border transition-colors ${
                           !s.in_stock
                             ? 'border-black/10 bg-[#F5F5F2] text-[#BBBBBB] line-through cursor-not-allowed'
                             : isSelected
@@ -211,7 +213,16 @@ export function NewArrivals() {
                               : 'border-black/15 bg-white text-[#151515] hover:border-[#E50914] cursor-pointer'
                         }`}
                       >
-                        {s.uk_size}
+                        <span className="block text-xs font-bold leading-tight">
+                          {dual.uk}
+                        </span>
+                        <span
+                          className={`block text-[10px] leading-tight ${
+                            isSelected ? 'text-zinc-300' : 'text-[#777777]'
+                          }`}
+                        >
+                          {dual.eu}
+                        </span>
                       </button>
                     );
                   })}

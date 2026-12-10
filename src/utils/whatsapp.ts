@@ -1,4 +1,5 @@
 import { BRAND_CONFIG, formatPrice } from '../config/brand';
+import { formatDualSize } from './sizing';
 
 export function openWhatsAppEnquiry(message: string): void {
   const url = `https://wa.me/${BRAND_CONFIG.whatsappNumber}?text=${encodeURIComponent(
@@ -22,7 +23,7 @@ export function buildSneakerEnquiryMessage(params: {
     `• Product: ${params.name}`,
     `• Category: ${params.category}`,
     `• Color: ${params.color}`,
-    `• Size: UK ${params.size}`,
+    `• Size: ${formatDualSize(params.size).label}`,
     qty > 1 ? `• Quantity: ${qty}` : '',
     `• Price: ${formatPrice(params.price * qty)}`,
     '',

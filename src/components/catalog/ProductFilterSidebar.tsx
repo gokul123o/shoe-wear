@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronUp, RotateCcw } from 'lucide-react';
+import { formatDualSize } from '../../utils/sizing';
 import type {
   Category,
   CategorySlug,
@@ -153,22 +154,32 @@ export function ProductFilterSidebar({
       </FilterAccordion>
 
       {/* 2. Size */}
-      <FilterAccordion title="Size">
+      <FilterAccordion title="Size (UK / EU)">
         <div className="flex flex-wrap gap-1.5">
           {availableSizes.map((sz) => {
             const active = selectedSizes.includes(sz);
+            const dual = formatDualSize(sz);
             return (
               <button
                 key={sz}
                 type="button"
                 onClick={() => onToggleSize(sz)}
-                className={`h-8 min-w-[40px] px-2.5 text-xs font-bold border transition-colors cursor-pointer ${
+                className={`px-2.5 py-1.5 text-left border transition-colors cursor-pointer ${
                   active
                     ? 'border-[#151515] bg-[#151515] text-white'
                     : 'border-[#DDDDDA] bg-white text-[#151515] hover:border-[#151515]'
                 }`}
               >
-                UK {sz}
+                <span className="block text-xs font-bold leading-tight">
+                  {dual.uk}
+                </span>
+                <span
+                  className={`block text-[10px] leading-tight ${
+                    active ? 'text-zinc-300' : 'text-[#777777]'
+                  }`}
+                >
+                  {dual.eu}
+                </span>
               </button>
             );
           })}
