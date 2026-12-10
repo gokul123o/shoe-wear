@@ -2,27 +2,30 @@
 
 @theme {
   --font-sans: "Sora", "Inter", system-ui, -apple-system, sans-serif;
-  --font-body: "Inter", "Sora", system-ui, sans-serif;
+  --font-body: "Inter", "Sora", system-ui, -apple-system, sans-serif;
 
-  --color-obsidian: #060608;
-  --color-charcoal: #0d0e12;
-  --color-graphite: #15161c;
-  --color-surface: #1d1f27;
-  --color-border-subtle: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.16);
+  --color-brand-red: #E50914;
+  --color-brand-deep: #C9000D;
+  --color-brand-dark: #99000A;
+  --color-surface-white: #FFFFFF;
+  --color-surface-offwhite: #F7F7F7;
+  --color-surface-lightgrey: #EEEEEE;
+  --color-text-primary: #151515;
+  --color-text-secondary: #777777;
 }
 
 @layer base {
   html {
-    background-color: #060608;
-    color: #ffffff;
+    background-color: #ffffff;
+    color: #151515;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #060608;
+    background-color: #ffffff;
+    color: #151515;
   }
 }
 
@@ -33,31 +36,59 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #060608;
+  background: #f7f7f7;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #272935;
+  background: #d4d4d8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3b3f52;
+  background: #E50914;
 }
 
-/* Studio image blending + soft radial edge feathering for dark-studio sneaker photography */
-.sneaker-blend {
-  mix-blend-mode: lighten;
-  -webkit-mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 58%, transparent 96%);
-  mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, #000 58%, transparent 96%);
+/* Clean light-grey studio image stage for transparent sneaker photography */
+.sneaker-frame {
+  background: #f3f3f1;
 }
 
-/* Subtle glassmorphism utility */
+/* Subtle architectural grain / paper noise texture for editorial sections */
+.editorial-grain {
+  position: relative;
+}
+
+.editorial-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  z-index: 0;
+}
+
+.editorial-grain-dark::before {
+  opacity: 0.055;
+}
+
+/* Subtle halftone dot-matrix texture for experimental streetwear sections */
+.halftone-pattern {
+  background-image: radial-gradient(rgba(21, 21, 21, 0.14) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.halftone-pattern-light {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Glass panel for white header & overlays */
 .glass-panel {
-  background: rgba(15, 16, 22, 0.72);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid #eeeeee;
 }
 
 /* Hide scrollbar for horizontal carousels */
@@ -69,7 +100,7 @@
   scrollbar-width: none;
 }
 
-/* Remove ugly native white number input spinners */
+/* Remove native number input spinners */
 .no-spinner::-webkit-outer-spin-button,
 .no-spinner::-webkit-inner-spin-button {
   -webkit-appearance: none;
@@ -80,15 +111,15 @@
   appearance: textfield;
 }
 
-/* Override browser :-webkit-autofill light-blue box on dark inputs */
+/* Override browser :-webkit-autofill on light inputs */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #12141b inset !important;
-  -webkit-text-fill-color: #ffffff !important;
-  caret-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 1000px #f7f7f7 inset !important;
+  -webkit-text-fill-color: #151515 !important;
+  caret-color: #151515 !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 

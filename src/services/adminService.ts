@@ -107,6 +107,15 @@ export async function upsertAdminVariant(
   return data as ProductVariantRow;
 }
 
+export async function deleteAdminVariant(variantId: string): Promise<void> {
+  const client = getSupabaseClient();
+  const { error } = await client
+    .from('product_variants')
+    .delete()
+    .eq('id', variantId);
+  if (error) throw new Error(error.message);
+}
+
 export async function upsertAdminCategory(payload: {
   id?: string;
   name: string;

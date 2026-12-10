@@ -15,16 +15,18 @@ import { TrendingProducts } from './components/home/TrendingProducts';
 import { BrandStory } from './components/home/BrandStory';
 import { PromotionalSection } from './components/home/PromotionalSection';
 import { NewArrivals } from './components/home/NewArrivals';
+import { CommunitySection } from './components/home/CommunitySection';
+import { JerseyExperience } from './components/jersey/JerseyExperience';
+import { CatalogPage } from './components/catalog/CatalogPage';
+import { JerseyEnquiryModal } from './components/jersey/JerseyEnquiryModal';
 import { ProductQuickView } from './components/products/ProductQuickView';
-import { ShoppingBag } from './components/cart/ShoppingBag';
-import { CheckoutModal } from './components/cart/CheckoutModal';
 import { WishlistDrawer } from './components/wishlist/WishlistDrawer';
 import { AuthModal } from './components/auth/AuthModal';
 import { AccountDrawer } from './components/account/AccountDrawer';
 import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
 
 function ToastBanner() {
-  const { toastMessage } = useStore();
+  const { toastMessage, activeView } = useStore();
 
   return (
     <AnimatePresence>
@@ -33,9 +35,13 @@ function ToastBanner() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 16 }}
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-black shadow-[0_12px_36px_rgba(0,0,0,0.6)]"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-2 rounded-full bg-[#151515] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_12px_36px_rgba(0,0,0,0.25)]"
         >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-black text-white">
+          <span
+            className={`flex h-5 w-5 items-center justify-center rounded-full text-white ${
+              activeView === 'jersey' ? 'bg-[#0044FF]' : 'bg-[#E50914]'
+            }`}
+          >
             <Check className="h-3 w-3" />
           </span>
           <span>{toastMessage}</span>
@@ -46,6 +52,7 @@ function ToastBanner() {
 }
 
 function StorefrontContent() {
+  const { activeView } = useStore();
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   // Initialize Lenis smooth scrolling (respecting prefers-reduced-motion)
@@ -71,25 +78,45 @@ function StorefrontContent() {
     };
   }, [prefersReducedMotion]);
 
+  const isJersey = activeView === 'jersey';
+
   return (
-    <div className="min-h-screen bg-[#060608] text-white flex flex-col">
+    <div
+      className={`min-h-screen flex flex-col ${
+        isJersey ? 'bg-[#04060d] text-white' : 'bg-white text-[#151515]'
+      }`}
+    >
       <Header />
 
-      <main className="flex-1">
-        <HeroSection />
-        <CategorySection />
-        <TrendingProducts />
-        <BrandStory />
-        <PromotionalSection />
-        <NewArrivals />
-      </main>
-
-      <Footer />
+      {isJersey ? (
+        <main className="flex-1">
+          <JerseyExperience />
+        </main>
+      ) : activeView === 'catalog' ? (
+        <>
+          <main className="flex-1">
+            <CatalogPage />
+          </main>
+          <Footer />
+        </>
+      ) : (
+        <>
+          <main className="flex-1">
+            <HeroSection />
+            <CategorySection />
+            <TrendingProducts />
+            <BrandStory />
+            <PromotionalSection />
+            <NewArrivals />
+            <CommunitySection />
+          </main>
+          <Footer />
+        </>
+      )}
 
       {/* Global Interactive Overlays & Drawers */}
+      <JerseyEnquiryModal />
       <ProductQuickView />
-      <ShoppingBag />
-      <CheckoutModal />
       <WishlistDrawer />
       <SearchOverlay />
       <AuthModal />

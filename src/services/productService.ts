@@ -32,11 +32,17 @@ export interface ProductQueryResult {
   error: string | null;
 }
 
+function preferTransparentLocalPng(url: string): string {
+  return url.replace(/^(\/images\/hero-[1-5])\.jpg$/i, '$1.png');
+}
+
 function mapRowToProduct(row: ProductWithRelations): Product {
   const sortedImages = [...(row.product_images ?? [])].sort(
     (a, b) => Number(b.is_primary) - Number(a.is_primary) || a.display_order - b.display_order
   );
-  const primaryImage = sortedImages[0]?.image_url ?? '/images/hero-1.jpg';
+  const primaryImage = preferTransparentLocalPng(
+    sortedImages[0]?.image_url ?? '/images/hero-1.png'
+  );
   const activeVariants = (row.product_variants ?? []).filter((v) => v.is_active);
 
   const mappedVariants: ProductVariant[] = activeVariants.map((v) => ({
@@ -47,7 +53,7 @@ function mapRowToProduct(row: ProductWithRelations): Product {
     color_hex: v.color_code,
     sku: v.sku,
     image_url: primaryImage,
-    accent_glow: row.accent_color ?? '#3b82f6',
+    accent_glow: row.accent_color ?? '#E50914',
     stock_count: v.stock_quantity,
     price_adjustment: Number(v.price_adjustment ?? 0),
     is_active: v.is_active,
@@ -97,7 +103,7 @@ function mapRowToProduct(row: ProductWithRelations): Product {
     default_image: primaryImage,
     images: sortedImages.map((img) => ({
       id: img.id,
-      image_url: img.image_url,
+      image_url: preferTransparentLocalPng(img.image_url),
       storage_path: img.storage_path,
       alt_text: img.alt_text,
       display_order: img.display_order,
@@ -110,11 +116,13 @@ function mapRowToProduct(row: ProductWithRelations): Product {
 }
 
 function normalizeSeedProducts(): Product[] {
-  // Ensure seed products also carry size field on each variant for uniform handling
+  // Ensure seed products carry size field & transparent local PNG paths
   return SEED_PRODUCTS.map((p) => ({
     ...p,
+    default_image: preferTransparentLocalPng(p.default_image),
     variants: p.variants.map((v) => ({
       ...v,
+      image_url: preferTransparentLocalPng(v.image_url),
       size: v.size ?? 8,
     })),
   }));

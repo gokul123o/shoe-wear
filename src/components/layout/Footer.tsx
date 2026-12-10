@@ -1,44 +1,110 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { BRAND_CONFIG } from '../../config/brand';
-import { useStore } from '../../context/StoreContext';
+import { useAuth } from '../../context/AuthContext';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { BrandLogo } from './BrandLogo';
 
-export function Footer() {
-  const [email, setEmail] = useState('');
-  const { showToast } = useStore();
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const handleSubscribe = (e: FormEvent) => {
+export function Footer() {
+  const { isAuthenticated, openAccount, openAuthModal } = useAuth();
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+
+  const handleSubscribe = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    showToast(`Welcome to ${BRAND_CONFIG.name} — ${email} subscribed.`);
-    setEmail('');
+    const trimmed = email.trim();
+    if (!EMAIL_REGEX.test(trimmed)) {
+      setFeedback({
+        type: 'error',
+        text: 'Please enter a valid email address.',
+      });
+      return;
+    }
+
+    if (!isSupabaseConfigured || !supabase) {
+      setFeedback({
+        type: 'error',
+        text: `Drop list backend is not connected yet. Email us at ${BRAND_CONFIG.supportEmail}.`,
+      });
+      return;
+    }
+
+    setSubmitting(true);
+    setFeedback(null);
+    try {
+      const { error } = await supabase
+        .from('newsletter_subscribers')
+        .insert({ email: trimmed });
+
+      if (error) {
+        setFeedback({
+          type: 'error',
+          text: `Subscription unavailable right now. Please contact ${BRAND_CONFIG.supportEmail}.`,
+        });
+        return;
+      }
+
+      setFeedback({
+        type: 'success',
+        text: `Subscribed ${trimmed} to the drop list.`,
+      });
+      setEmail('');
+    } catch {
+      setFeedback({
+        type: 'error',
+        text: `Subscription unavailable right now. Please contact ${BRAND_CONFIG.supportEmail}.`,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <footer className="bg-[#050507] border-t border-white/[0.08] pt-16 pb-10">
+    <footer className="bg-[#151515] text-white border-t-2 border-[#E50914] pt-16 pb-10">
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/[0.08]">
-          {/* Brand Identity */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+          {/* Column 1: Brand Information */}
           <div className="lg:col-span-4">
-            <BrandLogo />
-            <p className="mt-2 text-[11px] font-semibold tracking-[0.26em] uppercase text-zinc-500">
-              {BRAND_CONFIG.tagline}
-            </p>
+            <BrandLogo variant="light" showTagline />
             <p className="mt-4 text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-sm">
-              {BRAND_CONFIG.description}
+              Your sneaker link — curating modern street-ready performance
+              footwear, limited-edition drops, and everyday comfort.
+            </p>
+            <p className="mt-3 text-xs text-zinc-400">
+              Support:{' '}
+              <a
+                href={`mailto:${BRAND_CONFIG.supportEmail}`}
+                className="text-white hover:text-[#E50914] transition-colors"
+              >
+                {BRAND_CONFIG.supportEmail}
+              </a>
             </p>
 
-            {/* Social Links */}
+            {/* Circular Social Icons */}
             <div className="mt-6 flex items-center gap-3">
               <a
                 href={BRAND_CONFIG.social.instagram}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/30 hover:text-white transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-zinc-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E50914] hover:bg-[#E50914] hover:text-white"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                   <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                   <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
@@ -48,10 +114,15 @@ export function Footer() {
                 href={BRAND_CONFIG.social.twitter}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="X / Twitter"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/30 hover:text-white transition-colors"
+                aria-label="X"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-zinc-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E50914] hover:bg-[#E50914] hover:text-white"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
               </a>
@@ -60,9 +131,18 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="YouTube"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/30 hover:text-white transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-zinc-300 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E50914] hover:bg-[#E50914] hover:text-white"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
                   <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
                   <path d="m10 15 5-3-5-3v6Z" />
                 </svg>
@@ -70,105 +150,152 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Customer Service */}
+          {/* Column 2: Customer Service */}
           <div className="lg:col-span-2">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white mb-4">
+            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-white mb-4">
               Customer Service
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-400">
               <li>
-                <a href="#trending" className="hover:text-white transition-colors">
+                <a
+                  href="#trending"
+                  className="hover:text-white transition-colors"
+                >
                   Size &amp; Fit Guide
                 </a>
               </li>
               <li>
-                <a href="#trending" className="hover:text-white transition-colors">
+                <button
+                  type="button"
+                  onClick={() =>
+                    isAuthenticated ? openAccount() : openAuthModal('login')
+                  }
+                  className="hover:text-white transition-colors cursor-pointer text-left"
+                >
                   Order Tracking
+                </button>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${BRAND_CONFIG.supportEmail}`}
+                  className="hover:text-white transition-colors"
+                >
+                  Contact Support
                 </a>
               </li>
               <li>
-                <a href="#trending" className="hover:text-white transition-colors">
-                  Contact Concierge
-                </a>
-              </li>
-              <li>
-                <a href="#trending" className="hover:text-white transition-colors">
+                <a
+                  href="#our-story"
+                  className="hover:text-white transition-colors"
+                >
                   Warranty &amp; Care
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Shipping & Returns */}
+          {/* Column 3: Shipping & About */}
           <div className="lg:col-span-2">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white mb-4">
+            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-white mb-4">
               Shipping &amp; About
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-400">
               <li>
-                <a href="#our-story" className="hover:text-white transition-colors">
+                <a
+                  href="#our-story"
+                  className="hover:text-white transition-colors"
+                >
                   Our Story
                 </a>
               </li>
               <li>
-                <a href="#categories" className="hover:text-white transition-colors">
+                <a
+                  href="#categories"
+                  className="hover:text-white transition-colors"
+                >
                   Express Delivery
                 </a>
               </li>
               <li>
-                <a href="#categories" className="hover:text-white transition-colors">
+                <a
+                  href="#categories"
+                  className="hover:text-white transition-colors"
+                >
                   30-Day Returns
                 </a>
               </li>
               <li>
-                <a href="#new-arrivals" className="hover:text-white transition-colors">
-                  Innovation Lab
+                <a
+                  href="#new-arrivals"
+                  className="hover:text-white transition-colors"
+                >
+                  New Drops
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Newsletter */}
+          {/* Column 4: Join the Drop List */}
           <div className="lg:col-span-4">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-white mb-3">
-              Join the Drop List
+            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-white mb-3">
+              JOIN THE DROP LIST
             </h3>
             <p className="text-xs sm:text-sm text-zinc-400 mb-4">
-              Early access to limited-edition colorways and lab prototypes.
+              Early access to limited-edition colorways and sneaker drops.
             </p>
-            <form onSubmit={handleSubscribe} className="flex items-center gap-2">
+            <form onSubmit={handleSubscribe} noValidate className="flex items-center gap-2.5">
               <input
                 type="email"
-                required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (feedback) setFeedback(null);
+                }}
                 placeholder="Enter your email"
-                aria-label="Email address for newsletter"
-                className="flex-1 h-11 rounded-full border border-white/15 bg-white/[0.04] px-4 text-xs sm:text-sm text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none"
+                aria-label="Email address for drop list"
+                className="flex-1 h-11 rounded-full border border-white/15 bg-[#242426] px-4 text-xs sm:text-sm text-white placeholder:text-zinc-400 focus:border-[#E50914] focus:outline-none transition-colors"
               />
               <button
                 type="submit"
-                aria-label="Subscribe to newsletter"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-black hover:bg-zinc-200 transition-colors cursor-pointer"
+                disabled={submitting}
+                aria-label="Subscribe to drop list"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E50914] text-white transition-all duration-200 hover:scale-105 hover:bg-[#C9000D] cursor-pointer disabled:opacity-50"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
+            {feedback && (
+              <p
+                className={`mt-2.5 text-xs ${
+                  feedback.type === 'success'
+                    ? 'text-emerald-400'
+                    : 'text-rose-400'
+                }`}
+              >
+                {feedback.text}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Bottom Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+        {/* Bottom Copyright Section */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
           <p>
-            &copy; {BRAND_CONFIG.copyrightYear} {BRAND_CONFIG.name} Footwear
-            Studio. All rights reserved.
+            &copy; {BRAND_CONFIG.copyrightYear} {BRAND_CONFIG.name}. All rights
+            reserved.
           </p>
           <div className="flex items-center gap-6">
-            <a href="#hero" className="hover:text-zinc-300 transition-colors">
+            <a
+              href={`mailto:${BRAND_CONFIG.supportEmail}?subject=Privacy%20Policy`}
+              className="hover:text-white transition-colors"
+            >
               Privacy Policy
             </a>
-            <a href="#hero" className="hover:text-zinc-300 transition-colors">
-              Terms of Use
+            <a
+              href={`mailto:${BRAND_CONFIG.supportEmail}?subject=Terms%20and%20Conditions`}
+              className="hover:text-white transition-colors"
+            >
+              Terms &amp; Conditions
             </a>
           </div>
         </div>

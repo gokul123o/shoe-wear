@@ -28,6 +28,8 @@ import {
   fetchUserWishlistIds,
   removeFromDbWishlist,
 } from '../services/wishlistService';
+import { fetchJerseys } from '../services/jerseyService';
+import type { JerseyItem } from '../types/jersey';
 import type {
   CartItem,
   Category,
@@ -38,10 +40,28 @@ import type {
   ProductVariant,
 } from '../types/product';
 
+export type StorefrontView = 'sneakers' | 'jersey' | 'catalog';
+
+export interface OpenCatalogOptions {
+  category?: CategorySlug | 'all';
+  gender?: GenderTarget | 'all';
+  onlyNewArrivals?: boolean;
+}
+
 const CART_STORAGE_KEY = 'taperedx_cart_v1';
 const WISHLIST_STORAGE_KEY = 'taperedx_wishlist_v1';
 
 interface StoreContextValue {
+  // Storefront View (Sneakers vs Dedicated Jersey Experience)
+  activeView: StorefrontView;
+  setActiveView: (view: StorefrontView) => void;
+
+  // Jerseys
+  jerseys: JerseyItem[];
+  enquiryJersey: JerseyItem | null;
+  openJerseyEnquiry: (jersey: JerseyItem) => void;
+  closeJerseyEnquiry: () => void;
+
   // Catalog (Database-driven with graceful fallback)
   products: Product[];
   categories: Category[];
@@ -92,11 +112,14 @@ interface StoreContextValue {
   openSearch: () => void;
   closeSearch: () => void;
 
-  // Catalog Filters
+  // Catalog Filters & Dedicated Pages
   activeCategory: CategorySlug | 'all';
   setActiveCategory: (category: CategorySlug | 'all') => void;
   activeGender: GenderTarget | 'all';
   setActiveGender: (gender: GenderTarget | 'all') => void;
+  catalogOnlyNewArrivals: boolean;
+  setCatalogOnlyNewArrivals: (val: boolean) => void;
+  openCatalogPage: (opts?: OpenCatalogOptions) => void;
 
   // Toast feedback
   toastMessage: string | null;
@@ -116,6 +139,11 @@ function safeReadStorage<T>(key: string, fallback: T): T {
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, isConfigured } = useAuth();
+
+  // View state
+  const [activeView, setActiveView] = useState<StorefrontView>('sneakers');
+  const [jerseys, setJerseys] = useState<JerseyItem[]>([]);
+  const [enquiryJersey, setEnquiryJersey] = useState<JerseyItem | null>(null);
 
   // Catalog state
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
@@ -147,6 +175,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     'all'
   );
   const [activeGender, setActiveGender] = useState<GenderTarget | 'all'>('all');
+  const [catalogOnlyNewArrivals, setCatalogOnlyNewArrivals] = useState(false);
+
+  const openCatalogPage = useCallback((opts?: OpenCatalogOptions) => {
+    setActiveCategory(opts?.category ?? 'all');
+    setActiveGender(opts?.gender ?? 'all');
+    setCatalogOnlyNewArrivals(Boolean(opts?.onlyNewArrivals));
+    setActiveView('catalog');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = useCallback((message: string) => {
@@ -162,15 +199,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Load dynamic catalog from Supabase
   const refreshCatalog = useCallback(async () => {
     setIsCatalogLoading(true);
-    const [prodRes, catRes, heroRes] = await Promise.all([
+    const [prodRes, catRes, heroRes, jerseyRes] = await Promise.all([
       fetchProducts(),
       fetchCategories(),
       fetchFeaturedHeroSlides(),
+      fetchJerseys(),
     ]);
 
-    setProducts(prodRes.products);
-    setCategories(catRes.categories);
+    setProducts(prodRes.products.filter((p) => p.category !== 'jersey'));
+    setCategories(catRes.categories.filter((c) => c.slug !== 'jersey'));
     setHeroSlides(heroRes.slides);
+    setJerseys(jerseyRes.jerseys);
     setIsUsingFallbackData(prodRes.fromFallback);
     setCatalogError(prodRes.error);
     setIsCatalogLoading(false);
@@ -413,6 +452,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const value: StoreContextValue = {
+    activeView,
+    setActiveView: (view) => {
+      setActiveView(view);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    jerseys,
+    enquiryJersey,
+    openJerseyEnquiry: (jersey) => setEnquiryJersey(jersey),
+    closeJerseyEnquiry: () => setEnquiryJersey(null),
     products,
     categories,
     heroSlides,
@@ -455,6 +503,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setActiveCategory,
     activeGender,
     setActiveGender,
+    catalogOnlyNewArrivals,
+    setCatalogOnlyNewArrivals,
+    openCatalogPage,
     toastMessage,
     showToast,
   };

@@ -1,31 +1,47 @@
 import { BRAND_CONFIG } from '../../config/brand';
 
 interface BrandLogoProps {
+  variant?: 'light' | 'dark';
+  showTagline?: boolean;
   className?: string;
 }
 
 /**
- * Geometric Taperedx speed-wing "TX" monogram + italic wordmark.
+ * Displays the exact uploaded taperedx.in logo image alongside the brand wordmark.
  */
-export function BrandLogo({ className = '' }: BrandLogoProps) {
+export function BrandLogo({
+  variant = 'dark',
+  showTagline = false,
+  className = '',
+}: BrandLogoProps) {
+  const isLight = variant === 'light';
+
   return (
     <span className={`inline-flex items-center gap-2.5 group ${className}`}>
-      <svg
-        width="30"
-        height="22"
-        viewBox="0 0 34 24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="text-white transition-transform duration-300 group-hover:scale-105"
-        aria-hidden="true"
-      >
-        {/* Top tapered speed bar */}
-        <path d="M4 3H31L28.5 7.5H18.5L13.5 21H8.2L13.2 7.5H2L4 3Z" fill="currentColor" />
-        {/* Intersecting dynamic X slash */}
-        <path d="M21 10.5L26 21H20.8L17.8 14.2L21 10.5Z" fill="currentColor" fillOpacity="0.72" />
-      </svg>
-      <span className="text-lg sm:text-xl font-extrabold tracking-[0.12em] italic text-white">
-        {BRAND_CONFIG.name}
+      <img
+        src="/images/taperedx-logo.jpg"
+        alt="taperedx.in logo"
+        className={`h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-xl object-cover shadow-md transition-transform duration-300 group-hover:scale-105 ${
+          isLight ? 'ring-1 ring-white/30' : 'ring-1 ring-[#EEEEEE]'
+        }`}
+      />
+      <span className="flex flex-col leading-none">
+        <span
+          className={`text-base sm:text-lg font-extrabold tracking-tight ${
+            isLight ? 'text-white' : 'text-[#151515]'
+          }`}
+        >
+          {BRAND_CONFIG.name}
+        </span>
+        {showTagline && (
+          <span
+            className={`text-[9px] font-semibold uppercase tracking-[0.2em] mt-0.5 ${
+              isLight ? 'text-white/85' : 'text-[#777777]'
+            }`}
+          >
+            Your sneaker link
+          </span>
+        )}
       </span>
     </span>
   );

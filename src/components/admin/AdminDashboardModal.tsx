@@ -20,6 +20,7 @@ import { useStore } from '../../context/StoreContext';
 import {
   deleteAdminCategory,
   deleteAdminProduct,
+  deleteAdminVariant,
   deleteProductImage,
   fetchAdminOverviewStats,
   fetchAllAdminCategories,
@@ -92,6 +93,8 @@ export function AdminDashboardModal() {
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [sku, setSku] = useState('');
+  const [shortDescription, setShortDescription] = useState('');
+  const [description, setDescription] = useState('');
   const [basePrice, setBasePrice] = useState('5499');
   const [salePrice, setSalePrice] = useState('');
   const [categoryId, setCategoryId] = useState('');
@@ -100,6 +103,18 @@ export function AdminDashboardModal() {
   const [isNewArrival, setIsNewArrival] = useState(true);
   const [isBestSeller, setIsBestSeller] = useState(false);
   const [isActive, setIsActive] = useState(true);
+
+  // Dynamic size builder for new products
+  const [draftSizes, setDraftSizes] = useState<
+    Array<{ size: number; stock: number }>
+  >([
+    { size: 6, stock: 10 },
+    { size: 7, stock: 15 },
+    { size: 8, stock: 15 },
+    { size: 9, stock: 15 },
+    { size: 10, stock: 12 },
+  ]);
+  const [customSizeInput, setCustomSizeInput] = useState('');
 
   // Variant quick-add form
   const [varSize, setVarSize] = useState('8');
@@ -185,6 +200,8 @@ export function AdminDashboardModal() {
       setName('');
       setSlug('');
       setSku('');
+      setShortDescription('');
+      setDescription('');
       setBasePrice('5499');
       setSalePrice('');
       setCategoryId(categories[0]?.id ?? '');
@@ -193,11 +210,20 @@ export function AdminDashboardModal() {
       setIsNewArrival(true);
       setIsBestSeller(false);
       setIsActive(true);
+      setDraftSizes([
+        { size: 6, stock: 10 },
+        { size: 7, stock: 15 },
+        { size: 8, stock: 15 },
+        { size: 9, stock: 15 },
+        { size: 10, stock: 12 },
+      ]);
       return;
     }
     setName(p.name);
     setSlug(p.slug);
     setSku(p.sku);
+    setShortDescription(p.short_description ?? '');
+    setDescription(p.description ?? '');
     setBasePrice(String(p.base_price));
     setSalePrice(p.sale_price !== null ? String(p.sale_price) : '');
     setCategoryId(p.category_id ?? '');
@@ -206,6 +232,36 @@ export function AdminDashboardModal() {
     setIsNewArrival(p.is_new_arrival);
     setIsBestSeller(p.is_best_seller);
     setIsActive(p.is_active);
+  };
+
+  const toggleDraftSize = (size: number) => {
+    setDraftSizes((prev) => {
+      const exists = prev.some((s) => s.size === size);
+      if (exists) {
+        return prev.filter((s) => s.size !== size);
+      }
+      return [...prev, { size, stock: Number(varStock) || 15 }].sort(
+        (a, b) => a.size - b.size
+      );
+    });
+  };
+
+  const handleAddCustomDraftSize = () => {
+    const parsed = Number(customSizeInput);
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    setDraftSizes((prev) => {
+      if (prev.some((s) => s.size === parsed)) return prev;
+      return [...prev, { size: parsed, stock: Number(varStock) || 15 }].sort(
+        (a, b) => a.size - b.size
+      );
+    });
+    setCustomSizeInput('');
+  };
+
+  const updateDraftSizeStock = (size: number, stock: number) => {
+    setDraftSizes((prev) =>
+      prev.map((s) => (s.size === size ? { ...s, stock: Math.max(0, stock) } : s))
+    );
   };
 
   const selectOrderForEdit = (ord: OrderWithItems) => {
@@ -218,11 +274,14 @@ export function AdminDashboardModal() {
   const handleSaveProduct = async (e: FormEvent) => {
     e.preventDefault();
     try {
+      const computedSku = sku || `TPX-${Date.now().toString().slice(-5)}`;
       const saved = await upsertAdminProduct({
         ...(selectedProd ? { id: selectedProd.id } : {}),
         name,
         slug: slug || name.toLowerCase().replace(/\s+/g, '-'),
-        sku: sku || `TPX-${Date.now().toString().slice(-5)}`,
+        sku: computedSku,
+        short_description: shortDescription.trim() || null,
+        description: description.trim() || null,
         base_price: Number(basePrice),
         sale_price: salePrice ? Number(salePrice) : null,
         category_id: categoryId || null,
@@ -232,6 +291,21 @@ export function AdminDashboardModal() {
         is_best_seller: isBestSeller,
         is_active: isActive,
       });
+
+      // Create selected dynamic sizes automatically when creating a new shoe
+      if (!selectedProd && draftSizes.length > 0) {
+        const colorCode = varColor.slice(0, 3).toUpperCase() || 'STD';
+        for (const item of draftSizes) {
+          await upsertAdminVariant({
+            product_id: saved.id,
+            size: item.size,
+            color_name: varColor || 'Obsidian Black',
+            color_code: varHex || '#18181b',
+            sku: `${computedSku}-${item.size}-${colorCode}`,
+            stock_quantity: item.stock,
+          });
+        }
+      }
 
       // Upload any queued images right away (works for both New Shoe and Edit Shoe)
       if (uploadFiles.length > 0) {
@@ -303,6 +377,16 @@ export function AdminDashboardModal() {
       await Promise.all([loadAdminData(), refreshCatalog()]);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Stock update failed');
+    }
+  };
+
+  const handleDeleteVariant = async (variantId: string) => {
+    try {
+      await deleteAdminVariant(variantId);
+      showToast('Size variant removed');
+      await Promise.all([loadAdminData(), refreshCatalog()]);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Delete failed');
     }
   };
 
@@ -452,7 +536,7 @@ export function AdminDashboardModal() {
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-white/10">
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <h2 className="text-lg font-bold text-white">Taperedx Admin</h2>
+              <h2 className="text-lg font-bold text-white">taperedx.in Admin</h2>
               <div className="flex flex-wrap gap-1.5">
                 {(
                   [
@@ -812,9 +896,9 @@ export function AdminDashboardModal() {
                     {/* Price Negotiation Form */}
                     <form
                       onSubmit={handleProposeNegotiation}
-                      className="rounded-2xl bg-[#111218] border border-indigo-500/25 p-4 space-y-3"
+                      className="rounded-2xl bg-[#111218] border border-[#E50914]/35 p-4 space-y-3"
                     >
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#E50914]">
                         Propose Revised / Negotiated Price
                       </h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1145,6 +1229,133 @@ export function AdminDashboardModal() {
                     </div>
                   </div>
 
+                  {/* Product Tagline & Description */}
+                  <div className="grid grid-cols-1 gap-3.5">
+                    <div>
+                      <label className={LABEL_CLASS}>
+                        Short Tagline / Subtitle
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Carbon-infused street propulsion runner"
+                        value={shortDescription}
+                        onChange={(e) => setShortDescription(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS}>Product Description</label>
+                      <textarea
+                        rows={3}
+                        placeholder="Describe materials, cushioning, fit, and street aesthetic..."
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        className="w-full rounded-xl border border-white/15 bg-[#12141b] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-white/40 focus:outline-none resize-y"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Dynamic Size & Initial Colorway Builder when creating a new shoe */}
+                  {!selectedProd && (
+                    <div className="rounded-2xl border border-white/10 bg-[#111218] p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
+                          Dynamic UK Sizes &amp; Stock ({draftSizes.length}{' '}
+                          selected)
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            placeholder="Colorway"
+                            value={varColor}
+                            onChange={(e) => setVarColor(e.target.value)}
+                            className="h-8 w-32 rounded-lg border border-white/15 bg-[#12141b] px-2.5 text-xs text-white focus:border-white/40 focus:outline-none"
+                          />
+                          <input
+                            type="color"
+                            value={varHex}
+                            onChange={(e) => setVarHex(e.target.value)}
+                            className="h-8 w-8 rounded-lg border border-white/15 bg-transparent cursor-pointer"
+                            title="Color swatch"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          4, 5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11,
+                          12, 13,
+                        ].map((presetSize) => {
+                          const active = draftSizes.some(
+                            (s) => s.size === presetSize
+                          );
+                          return (
+                            <button
+                              key={presetSize}
+                              type="button"
+                              onClick={() => toggleDraftSize(presetSize)}
+                              className={`h-8 min-w-[42px] px-2.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                                active
+                                  ? 'border-[#E50914] bg-[#E50914] text-white'
+                                  : 'border-white/12 bg-white/[0.03] text-zinc-400 hover:border-white/30 hover:text-white'
+                              }`}
+                            >
+                              {presetSize}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Custom size adder */}
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          step="0.5"
+                          placeholder="Add custom size (e.g. 42 or 5.5)"
+                          value={customSizeInput}
+                          onChange={(e) => setCustomSizeInput(e.target.value)}
+                          className="h-8 flex-1 rounded-lg border border-white/15 bg-[#12141b] px-3 text-xs text-white placeholder-zinc-500 focus:border-white/40 focus:outline-none no-spinner"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddCustomDraftSize}
+                          className="h-8 rounded-lg border border-white/15 bg-white/10 px-3 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer"
+                        >
+                          + Add Size
+                        </button>
+                      </div>
+
+                      {/* Per-size stock editor */}
+                      {draftSizes.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                          {draftSizes.map((item) => (
+                            <div
+                              key={item.size}
+                              className="flex items-center justify-between gap-1.5 rounded-lg border border-white/10 bg-[#181920] px-2.5 py-1.5"
+                            >
+                              <span className="text-xs font-bold text-white">
+                                UK {item.size}
+                              </span>
+                              <input
+                                type="number"
+                                min={0}
+                                value={item.stock}
+                                onChange={(e) =>
+                                  updateDraftSizeStock(
+                                    item.size,
+                                    Number(e.target.value)
+                                  )
+                                }
+                                aria-label={`Stock for UK ${item.size}`}
+                                className="w-12 rounded bg-black/40 px-1.5 py-0.5 text-right text-xs text-white border border-white/10 focus:outline-none no-spinner"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap gap-2.5 pt-1">
                     {toggleFlags.map((flag) => (
                       <button
@@ -1193,7 +1404,7 @@ export function AdminDashboardModal() {
                           <button
                             type="button"
                             onClick={handleUploadImagesNow}
-                            className="rounded-full bg-indigo-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-400 cursor-pointer"
+                            className="rounded-full bg-[#E50914] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#C9000D] cursor-pointer"
                           >
                             Upload Now ({uploadFiles.length})
                           </button>
@@ -1227,7 +1438,7 @@ export function AdminDashboardModal() {
                     )}
 
                     {!selectedProd && uploadFiles.length > 0 && (
-                      <p className="text-[11px] text-indigo-300">
+                      <p className="text-[11px] text-[#E50914]">
                         {uploadFiles.length} image(s) queued — they will upload
                         automatically when you click Create Product.
                       </p>
@@ -1390,6 +1601,14 @@ export function AdminDashboardModal() {
                                   className="flex h-6 w-6 items-center justify-center rounded bg-white/5 text-zinc-400 hover:bg-white/15 hover:text-white cursor-pointer"
                                 >
                                   <Plus className="h-3 w-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label={`Remove UK ${v.size} (${v.color_name})`}
+                                  onClick={() => handleDeleteVariant(v.id)}
+                                  className="flex h-6 w-6 items-center justify-center rounded bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+                                >
+                                  <Trash2 className="h-3 w-3" />
                                 </button>
                               </div>
                             </div>

@@ -119,7 +119,7 @@ export function AccountDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeAccount}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
           />
 
           <motion.aside
@@ -127,31 +127,31 @@ export function AccountDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-            className="fixed inset-y-0 right-0 z-10 w-full max-w-md bg-[#0b0c10] border-l border-white/10 flex flex-col shadow-2xl"
+            className="fixed inset-y-0 right-0 z-10 w-full max-w-md bg-white border-l border-[#EEEEEE] flex flex-col shadow-2xl text-[#151515]"
           >
-            <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
+            <div className="flex items-center justify-between px-6 py-5 border-b border-[#EEEEEE]">
               <div className="flex items-center gap-2.5">
-                <User className="h-5 w-5 text-white" />
+                <User className="h-5 w-5 text-[#E50914]" />
                 <div>
-                  <h2 className="text-base font-bold text-white">
+                  <h2 className="text-base font-extrabold text-[#151515]">
                     {profile?.full_name || 'My Account'}
                   </h2>
-                  <p className="text-[11px] text-zinc-400">{user.email}</p>
+                  <p className="text-[11px] text-[#777777]">{user.email}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={closeAccount}
                 aria-label="Close account drawer"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F7F7F7] text-[#151515] hover:bg-[#EEEEEE] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {isAdmin && (
-              <div className="px-6 py-3 bg-indigo-500/10 border-b border-indigo-500/20 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-semibold text-indigo-300">
+              <div className="px-6 py-3 bg-[#E50914]/5 border-b border-[#E50914]/20 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#E50914]">
                   <ShieldCheck className="h-4 w-4" />
                   <span>Administrator Access</span>
                 </div>
@@ -161,7 +161,7 @@ export function AccountDrawer() {
                     closeAccount();
                     openAdmin();
                   }}
-                  className="rounded-full bg-indigo-500 px-3 py-1 text-[11px] font-semibold text-white hover:bg-indigo-400 cursor-pointer"
+                  className="rounded-full bg-[#E50914] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#C9000D] cursor-pointer"
                 >
                   Open Admin Dashboard
                 </button>
@@ -169,16 +169,16 @@ export function AccountDrawer() {
             )}
 
             {/* Tabs */}
-            <div className="flex border-b border-white/10 px-6 gap-5">
+            <div className="flex border-b border-[#EEEEEE] px-6 gap-5">
               {(['orders', 'addresses', 'profile'] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setActiveTab(t)}
-                  className={`py-3 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
+                  className={`py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
                     activeTab === t
-                      ? 'border-white text-white'
-                      : 'border-transparent text-zinc-500 hover:text-zinc-300'
+                      ? 'border-[#E50914] text-[#E50914]'
+                      : 'border-transparent text-[#777777] hover:text-[#151515]'
                   }`}
                 >
                   {t}
@@ -193,17 +193,17 @@ export function AccountDrawer() {
                     {[1, 2].map((i) => (
                       <div
                         key={i}
-                        className="h-28 rounded-2xl bg-white/[0.04] animate-pulse"
+                        className="h-28 rounded-2xl bg-[#F7F7F7] animate-pulse"
                       />
                     ))}
                   </div>
                 ) : orders.length === 0 ? (
                   <div className="py-16 text-center">
-                    <Package className="h-10 w-10 text-zinc-600 mx-auto mb-3" />
-                    <p className="text-sm font-semibold text-white">
+                    <Package className="h-10 w-10 text-[#777777] mx-auto mb-3" />
+                    <p className="text-sm font-bold text-[#151515]">
                       No orders yet
                     </p>
-                    <p className="text-xs text-zinc-400 mt-1">
+                    <p className="text-xs text-[#777777] mt-1">
                       Orders you place will appear here with live status.
                     </p>
                   </div>
@@ -217,57 +217,56 @@ export function AccountDrawer() {
                       return (
                         <div
                           key={order.id}
-                          className="rounded-2xl bg-[#111218] border border-white/[0.08] p-4 space-y-3"
+                          className="rounded-2xl bg-[#F7F7F7] border border-[#EEEEEE] p-4 space-y-3"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div>
-                              <p className="text-xs font-bold text-white">
+                              <p className="text-xs font-extrabold text-[#151515]">
                                 #{order.order_number}
                               </p>
-                              <p className="text-[11px] text-zinc-500">
+                              <p className="text-[11px] text-[#777777]">
                                 {new Date(
                                   order.created_at
                                 ).toLocaleDateString()}
                               </p>
                             </div>
                             <div className="text-right">
-                              <span className="inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase text-zinc-200">
+                              <span className="inline-block rounded-full bg-white border border-[#EEEEEE] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#151515]">
                                 {order.order_status.replaceAll('_', ' ')}
                               </span>
-                              <p className="text-sm font-bold text-white mt-1">
+                              <p className="text-sm font-extrabold text-[#E50914] mt-1">
                                 {formatPrice(order.total_amount)}
                               </p>
                             </div>
                           </div>
 
-                          <div className="border-t border-white/[0.06] pt-2.5 space-y-1.5">
+                          <div className="border-t border-[#EEEEEE] pt-2.5 space-y-1.5">
                             {order.order_items.map((item) => (
                               <div
                                 key={item.id}
-                                className="flex items-center justify-between text-xs text-zinc-300"
+                                className="flex items-center justify-between text-xs text-[#151515]"
                               >
                                 <span className="truncate pr-2">
                                   {item.quantity}× {item.product_name} (UK{' '}
                                   {item.selected_size}, {item.selected_color})
                                 </span>
-                                <span className="font-semibold shrink-0">
+                                <span className="font-bold shrink-0">
                                   {formatPrice(item.total_price)}
                                 </span>
                               </div>
                             ))}
                           </div>
 
-                          {/* Customer Price Negotiation Acceptance Card */}
                           {order.order_status ===
                             'awaiting_customer_acceptance' &&
                             pendingProposal && (
-                              <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-3 space-y-2">
-                                <p className="text-xs font-bold text-indigo-200">
+                              <div className="rounded-xl border border-[#E50914]/35 bg-white p-3 space-y-2">
+                                <p className="text-xs font-extrabold text-[#E50914]">
                                   Revised Price Proposal:{' '}
                                   {formatPrice(pendingProposal.proposed_amount)}
                                 </p>
                                 {pendingProposal.message && (
-                                  <p className="text-[11px] text-zinc-300">
+                                  <p className="text-[11px] text-[#777777]">
                                     {pendingProposal.message}
                                   </p>
                                 )}
@@ -280,7 +279,7 @@ export function AccountDrawer() {
                                         true
                                       )
                                     }
-                                    className="flex-1 inline-flex items-center justify-center gap-1 rounded-full bg-white py-1.5 text-xs font-semibold text-black hover:bg-zinc-200 cursor-pointer"
+                                    className="flex-1 inline-flex items-center justify-center gap-1 rounded-full bg-[#E50914] py-1.5 text-xs font-bold text-white hover:bg-[#C9000D] cursor-pointer"
                                   >
                                     <Check className="h-3 w-3" />
                                     <span>Accept &amp; Confirm</span>
@@ -293,7 +292,7 @@ export function AccountDrawer() {
                                         false
                                       )
                                     }
-                                    className="px-4 rounded-full border border-white/20 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-white/10 cursor-pointer"
+                                    className="px-4 rounded-full border border-[#EEEEEE] py-1.5 text-xs font-bold text-[#151515] hover:bg-[#F7F7F7] cursor-pointer"
                                   >
                                     Decline
                                   </button>
@@ -308,11 +307,11 @@ export function AccountDrawer() {
               ) : activeTab === 'addresses' ? (
                 addresses.length === 0 ? (
                   <div className="py-16 text-center">
-                    <MapPin className="h-10 w-10 text-zinc-600 mx-auto mb-3" />
-                    <p className="text-sm font-semibold text-white">
+                    <MapPin className="h-10 w-10 text-[#777777] mx-auto mb-3" />
+                    <p className="text-sm font-bold text-[#151515]">
                       No saved addresses
                     </p>
-                    <p className="text-xs text-zinc-400 mt-1">
+                    <p className="text-xs text-[#777777] mt-1">
                       Addresses saved during checkout will appear here.
                     </p>
                   </div>
@@ -321,10 +320,10 @@ export function AccountDrawer() {
                     {addresses.map((addr) => (
                       <div
                         key={addr.id}
-                        className="rounded-2xl bg-[#111218] border border-white/10 p-4 flex justify-between gap-3"
+                        className="rounded-2xl bg-[#F7F7F7] border border-[#EEEEEE] p-4 flex justify-between gap-3"
                       >
-                        <div className="text-xs text-zinc-300 space-y-1">
-                          <p className="font-bold text-white">
+                        <div className="text-xs text-[#151515] space-y-1">
+                          <p className="font-bold">
                             {addr.full_name} • {addr.phone}
                           </p>
                           <p>
@@ -332,7 +331,7 @@ export function AccountDrawer() {
                               .filter(Boolean)
                               .join(', ')}
                           </p>
-                          <p className="text-zinc-400">
+                          <p className="text-[#777777]">
                             {addr.city}, {addr.state} — {addr.postal_code}
                           </p>
                         </div>
@@ -343,7 +342,7 @@ export function AccountDrawer() {
                             await loadAccountData();
                           }}
                           aria-label="Delete address"
-                          className="text-zinc-500 hover:text-rose-400 h-fit p-1 cursor-pointer"
+                          className="text-[#777777] hover:text-[#E50914] h-fit p-1 cursor-pointer"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -354,18 +353,18 @@ export function AccountDrawer() {
               ) : (
                 <form onSubmit={handleSaveProfile} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                    <label className="block text-xs font-semibold text-[#777777] mb-1.5">
                       Full Name
                     </label>
                     <input
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-white focus:border-white/40 focus:outline-none"
+                      className="w-full h-11 rounded-xl border border-[#EEEEEE] bg-[#F7F7F7] px-3.5 text-sm text-[#151515] focus:border-[#E50914] focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                    <label className="block text-xs font-semibold text-[#777777] mb-1.5">
                       Phone Number
                     </label>
                     <input
@@ -373,13 +372,13 @@ export function AccountDrawer() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full h-11 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-sm text-white focus:border-white/40 focus:outline-none"
+                      className="w-full h-11 rounded-xl border border-[#EEEEEE] bg-[#F7F7F7] px-3.5 text-sm text-[#151515] focus:border-[#E50914] focus:bg-white focus:outline-none"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={savingProfile}
-                    className="w-full h-11 rounded-full bg-white text-sm font-semibold text-black hover:bg-zinc-200 transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full h-11 rounded-full bg-[#E50914] text-sm font-bold text-white hover:bg-[#C9000D] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {savingProfile ? 'Saving...' : 'Save Profile'}
                   </button>
@@ -387,14 +386,14 @@ export function AccountDrawer() {
               )}
             </div>
 
-            <div className="border-t border-white/10 px-6 py-4">
+            <div className="border-t border-[#EEEEEE] px-6 py-4">
               <button
                 type="button"
                 onClick={async () => {
                   await signOut();
                   showToast('Signed out');
                 }}
-                className="w-full flex items-center justify-center gap-2 rounded-full border border-white/15 py-2.5 text-xs font-semibold text-zinc-300 hover:bg-white/5 hover:text-white transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 rounded-full border border-[#EEEEEE] py-2.5 text-xs font-bold text-[#151515] hover:border-[#E50914] hover:text-[#E50914] transition-colors cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>Sign Out</span>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown, Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
+import { ChevronDown, Heart, Menu, Search, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import type { CategorySlug, GenderTarget } from '../../types/product';
@@ -9,20 +9,23 @@ import { MobileNavigation } from './MobileNavigation';
 
 export function Header() {
   const {
+    activeView,
+    setActiveView,
     categories,
-    cartCount,
     wishlistCount,
-    openBag,
     openWishlist,
     openSearch,
     setActiveCategory,
     setActiveGender,
+    openCatalogPage,
   } = useStore();
   const { isAuthenticated, openAuthModal, openAccount } = useAuth();
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const isJerseyView = activeView === 'jersey';
 
   useEffect(() => {
     const onScroll = () => {
@@ -34,33 +37,46 @@ export function Header() {
   }, []);
 
   const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    if (activeView !== 'sneakers') {
+      setActiveView('sneakers');
+      window.setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+      return;
     }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const isCatalogView = activeView === 'catalog';
+
   const handleGenderNav = (gender: GenderTarget | 'all') => {
-    setActiveGender(gender);
-    setActiveCategory('all');
-    scrollToSection('trending');
+    openCatalogPage({ gender });
   };
 
   const handleCategoryNav = (slug: CategorySlug) => {
-    setActiveCategory(slug);
-    setActiveGender('all');
     setIsCollectionsOpen(false);
-    scrollToSection('trending');
+    openCatalogPage({ category: slug });
   };
+
+  const useLightText = isJerseyView || (!isScrolled && !isCatalogView);
+  const headerBg = isJerseyView
+    ? isScrolled
+      ? 'bg-[#04060d]/90 backdrop-blur-xl border-b border-[#0044FF]/30 py-3'
+      : 'bg-transparent py-4 sm:py-5'
+    : isScrolled || isCatalogView
+      ? 'bg-white/95 backdrop-blur-xl border-b border-[#EEEEEE] py-3 shadow-[0_8px_30px_rgba(0,0,0,0.06)]'
+      : 'bg-transparent py-4 sm:py-5';
+
+  const linkHoverClass = isJerseyView
+    ? 'hover:text-[#60a5fa]'
+    : isScrolled || isCatalogView
+      ? 'hover:text-[#E50914]'
+      : 'hover:text-white/80';
 
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${
-          isScrolled
-            ? 'bg-[#08090d]/85 backdrop-blur-xl border-b border-white/[0.08] py-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.65)]'
-            : 'bg-gradient-to-b from-[#060608]/90 via-[#060608]/40 to-transparent py-5'
-        }`}
+        className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${headerBg}`}
       >
         <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
           {/* Brand Logo */}
@@ -70,15 +86,17 @@ export function Header() {
               e.preventDefault();
               scrollToSection('hero');
             }}
-            aria-label="Taperedx Home"
+            aria-label="taperedx.in Home"
           >
-            <BrandLogo />
+            <BrandLogo variant={useLightText ? 'light' : 'dark'} showTagline />
           </a>
 
           {/* Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-8 text-sm font-medium text-zinc-300"
+            className={`hidden lg:flex items-center gap-7 text-sm font-semibold ${
+              useLightText ? 'text-white' : 'text-[#151515]'
+            }`}
           >
             <a
               href="#hero"
@@ -88,7 +106,7 @@ export function Header() {
                 setActiveGender('all');
                 scrollToSection('hero');
               }}
-              className="hover:text-white transition-colors"
+              className={`transition-colors ${linkHoverClass}`}
             >
               Home
             </a>
@@ -96,7 +114,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => handleGenderNav('men')}
-              className="hover:text-white transition-colors cursor-pointer"
+              className={`transition-colors cursor-pointer ${linkHoverClass}`}
             >
               Men
             </button>
@@ -104,7 +122,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => handleGenderNav('women')}
-              className="hover:text-white transition-colors cursor-pointer"
+              className={`transition-colors cursor-pointer ${linkHoverClass}`}
             >
               Women
             </button>
@@ -119,12 +137,12 @@ export function Header() {
                 type="button"
                 onClick={() => setIsCollectionsOpen((o) => !o)}
                 aria-expanded={isCollectionsOpen}
-                className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer py-1"
+                className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer py-1 ${linkHoverClass}`}
               >
                 <span>Collections</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                    isCollectionsOpen ? 'rotate-180 text-white' : ''
+                    isCollectionsOpen ? 'rotate-180' : ''
                   }`}
                 />
               </button>
@@ -138,45 +156,73 @@ export function Header() {
                     transition={{ duration: 0.2, ease: 'easeOut' }}
                     className="absolute left-1/2 -translate-x-1/2 top-full pt-3 w-64"
                   >
-                    <div className="glass-panel rounded-2xl p-2 shadow-2xl">
+                    <div className="bg-white rounded-2xl p-2 shadow-xl border border-[#EEEEEE]">
                       {categories.map((cat) => (
                         <button
                           key={cat.id}
                           type="button"
                           onClick={() => handleCategoryNav(cat.slug)}
-                          className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs sm:text-sm text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
+                          className="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs sm:text-sm text-[#151515] hover:bg-[#F7F7F7] hover:text-[#E50914] transition-colors cursor-pointer"
                         >
-                          <span className="font-medium">{cat.name}</span>
-                          <span className="text-[11px] text-zinc-500">
+                          <span className="font-semibold">{cat.name}</span>
+                          <span className="text-[11px] text-[#777777]">
                             {cat.product_count} styles
                           </span>
                         </button>
                       ))}
+                      <div className="my-1 border-t border-[#EEEEEE]" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsCollectionsOpen(false);
+                          openCatalogPage();
+                        }}
+                        className="w-full flex items-center justify-between rounded-xl px-3.5 py-2 text-left text-xs font-bold uppercase tracking-wider text-[#E50914] hover:bg-[#F7F7F7] transition-colors cursor-pointer"
+                      >
+                        <span>All Products</span>
+                        <span>→</span>
+                      </button>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
 
-            <a
-              href="#new-arrivals"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('new-arrivals');
-              }}
-              className="hover:text-white transition-colors"
+            <button
+              type="button"
+              onClick={() => openCatalogPage({ onlyNewArrivals: true })}
+              className={`transition-colors cursor-pointer ${linkHoverClass}`}
             >
               New Arrivals
-            </a>
+            </button>
+
+            {/* Dedicated Jersey Collection Experience */}
+            <button
+              type="button"
+              onClick={() => setActiveView('jersey')}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                isJerseyView
+                  ? 'bg-[#0044FF] text-white shadow-[0_0_20px_rgba(0,68,255,0.55)]'
+                  : isScrolled
+                    ? 'border border-[#0044FF]/30 text-[#0044FF] hover:bg-[#0044FF] hover:text-white'
+                    : 'border border-white/35 bg-white/10 text-white hover:bg-[#0044FF] hover:border-[#0044FF]'
+              }`}
+            >
+              Jersey
+            </button>
           </nav>
 
           {/* Utility Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
               onClick={openSearch}
               aria-label="Search products"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                useLightText
+                  ? 'text-white hover:bg-white/15'
+                  : 'text-[#151515] hover:bg-[#F7F7F7] hover:text-[#E50914]'
+              }`}
             >
               <Search className="h-[18px] w-[18px]" />
             </button>
@@ -185,11 +231,23 @@ export function Header() {
               type="button"
               onClick={openWishlist}
               aria-label={`Open wishlist (${wishlistCount} items)`}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                useLightText
+                  ? 'text-white hover:bg-white/15'
+                  : 'text-[#151515] hover:bg-[#F7F7F7] hover:text-[#E50914]'
+              }`}
             >
               <Heart className="h-[18px] w-[18px]" />
               {wishlistCount > 0 && (
-                <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-indigo-500 px-1 text-[10px] font-bold text-white">
+                <span
+                  className={`absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                    isJerseyView
+                      ? 'bg-[#0044FF] text-white'
+                      : isScrolled
+                        ? 'bg-[#E50914] text-white'
+                        : 'bg-white text-[#E50914]'
+                  }`}
+                >
                   {wishlistCount}
                 </span>
               )}
@@ -197,27 +255,19 @@ export function Header() {
 
             <button
               type="button"
-              onClick={openBag}
-              aria-label={`Open shopping bag (${cartCount} items)`}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-            >
-              <ShoppingBag className="h-[18px] w-[18px]" />
-              {cartCount > 0 && (
-                <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-black">
-                  {cartCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => (isAuthenticated ? openAccount() : openAuthModal('login'))}
+              onClick={() =>
+                isAuthenticated ? openAccount() : openAuthModal('login')
+              }
               aria-label={isAuthenticated ? 'Open account' : 'Sign in'}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                useLightText
+                  ? 'text-white hover:bg-white/15'
+                  : 'text-[#151515] hover:bg-[#F7F7F7] hover:text-[#E50914]'
+              }`}
             >
               <User className="h-[18px] w-[18px]" />
               {isAuthenticated && (
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
               )}
             </button>
 
@@ -225,7 +275,11 @@ export function Header() {
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open mobile menu"
-              className="flex lg:hidden h-10 w-10 items-center justify-center rounded-full text-zinc-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+              className={`flex lg:hidden h-10 w-10 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                useLightText
+                  ? 'text-white hover:bg-white/15'
+                  : 'text-[#151515] hover:bg-[#F7F7F7]'
+              }`}
             >
               <Menu className="h-5 w-5" />
             </button>
