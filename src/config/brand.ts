@@ -12,7 +12,7 @@ export const BRAND_CONFIG = {
   locale: 'en-IN',
   copyrightYear: new Date().getFullYear(),
   supportEmail: 'concierge@taperedx.in',
-  whatsappNumber: '919037246693',
+  whatsappNumber: '917025844874',
   social: {
     instagram: 'https://instagram.com',
     twitter: 'https://x.com',

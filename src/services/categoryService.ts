@@ -29,7 +29,7 @@ export async function fetchCategories(): Promise<{
       description: c.description ?? '',
       image_url: c.image_url ?? '/images/cat-running.jpg',
       storage_path: c.storage_path,
-      product_count: 12,
+      product_count: 0,
     }));
 
     return { categories: mapped, fromFallback: false };

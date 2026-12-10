@@ -279,8 +279,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       fetchJerseys(),
     ]);
 
-    setProducts(prodRes.products.filter((p) => p.category !== 'jersey'));
-    setCategories(catRes.categories.filter((c) => c.slug !== 'jersey'));
+    const sneakerProducts = prodRes.products.filter(
+      (p) => p.category !== 'jersey'
+    );
+    const countsBySlug = new Map<string, number>();
+    for (const p of sneakerProducts) {
+      countsBySlug.set(p.category, (countsBySlug.get(p.category) ?? 0) + 1);
+    }
+
+    setProducts(sneakerProducts);
+    setCategories(
+      catRes.categories
+        .filter((c) => c.slug !== 'jersey')
+        .map((c) => ({
+          ...c,
+          product_count: countsBySlug.get(c.slug) ?? 0,
+        }))
+    );
     setHeroSlides(heroRes.slides);
     setJerseys(jerseyRes.jerseys);
     setIsUsingFallbackData(prodRes.fromFallback);
