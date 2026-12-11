@@ -170,7 +170,7 @@ export function ProductCard({ product }: ProductCardProps) {
           src={primaryImage}
           alt={`${product.name} - ${activeColorVariant?.color_name ?? ''}`}
           loading="lazy"
-          className={`relative z-10 h-[88%] w-[88%] object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.14)] transition-all duration-500 ease-out group-hover:scale-106 ${
+          className={`relative z-10 h-[88%] w-[88%] object-contain mix-blend-multiply transition-all duration-500 ease-out group-hover:scale-106 ${
             alternateImage ? 'group-hover:opacity-0' : ''
           }`}
         />
@@ -180,7 +180,7 @@ export function ProductCard({ product }: ProductCardProps) {
             src={alternateImage}
             alt={`${product.name} alternate angle`}
             loading="lazy"
-            className="absolute z-10 h-[88%] w-[88%] object-contain drop-shadow-[0_14px_20px_rgba(0,0,0,0.14)] opacity-0 scale-95 transition-all duration-500 ease-out group-hover:opacity-100 group-hover:scale-106"
+            className="absolute z-10 h-[88%] w-[88%] object-contain mix-blend-multiply opacity-0 scale-95 transition-all duration-500 ease-out group-hover:opacity-100 group-hover:scale-106"
           />
         )}
 

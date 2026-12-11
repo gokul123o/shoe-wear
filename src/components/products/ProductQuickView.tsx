@@ -14,6 +14,7 @@ import { formatPrice } from '../../config/brand';
 import { formatDualSize } from '../../utils/sizing';
 import { useStore } from '../../context/StoreContext';
 import type { Product, ProductVariant } from '../../types/product';
+import { SizeChartButton, SizeChartModal } from './SizeChartModal';
 import {
   buildSneakerEnquiryMessage,
   openWhatsAppEnquiry,
@@ -58,6 +59,7 @@ function QuickViewContent({ product }: { product: Product }) {
     () => product.sizes.find((s) => s.in_stock)?.uk_size ?? 8
   );
   const [quantity, setQuantity] = useState(1);
+  const [isSizeChartOpen, setIsSizeChartOpen] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -190,7 +192,7 @@ function QuickViewContent({ product }: { product: Product }) {
               transition={{ duration: 0.35 }}
               src={activeImage?.url ?? product.default_image}
               alt={activeImage?.alt ?? product.name}
-              className="relative z-10 w-[88%] h-auto object-contain"
+              className="relative z-10 w-[88%] h-auto object-contain mix-blend-multiply"
             />
 
             {galleryImages.length > 1 && (
@@ -221,7 +223,7 @@ function QuickViewContent({ product }: { product: Product }) {
                   <img
                     src={img.url}
                     alt={img.alt}
-                    className="h-full w-full object-contain"
+                    className="h-full w-full object-contain mix-blend-multiply"
                   />
                 </button>
               ))}
@@ -293,9 +295,12 @@ function QuickViewContent({ product }: { product: Product }) {
             {/* Size Selector */}
             <div className="mt-5">
               <div className="flex items-center justify-between text-xs mb-2">
-                <span className="font-semibold text-[#777777]">
-                  Size (UK / EU):
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="font-semibold text-[#777777]">
+                    Size (UK / EU):
+                  </span>
+                  <SizeChartButton onClick={() => setIsSizeChartOpen(true)} />
+                </div>
                 <span
                   className={
                     isOutOfStock
@@ -449,6 +454,12 @@ function QuickViewContent({ product }: { product: Product }) {
           )}
         </div>
       </motion.div>
+
+      <SizeChartModal
+        isOpen={isSizeChartOpen}
+        onClose={() => setIsSizeChartOpen(false)}
+        selectedUkSize={selectedSize}
+      />
     </div>
   );
 }

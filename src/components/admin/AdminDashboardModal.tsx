@@ -200,6 +200,18 @@ export function AdminDashboardModal() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdminOpen, isAdmin]);
 
+  useEffect(() => {
+    if (!isAdminOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [isAdminOpen]);
+
   const filteredOrders = useMemo(() => {
     const q = orderSearch.trim().toLowerCase();
     return orders.filter((o) => {
@@ -678,7 +690,8 @@ export function AdminDashboardModal() {
         role="dialog"
         aria-modal="true"
         aria-label="Admin Dashboard"
-        className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6"
+        data-lenis-prevent
+        className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 overscroll-contain"
       >
         <motion.div
           initial={{ opacity: 0 }}

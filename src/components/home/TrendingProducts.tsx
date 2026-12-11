@@ -158,7 +158,7 @@ function DropGalleryTile({
           src={primaryImage}
           alt={product.name}
           loading="lazy"
-          className={`relative z-10 h-[86%] w-[86%] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.2)] transition-all duration-500 ease-out group-hover:scale-108 ${
+          className={`relative z-10 h-[86%] w-[86%] object-contain mix-blend-multiply transition-all duration-500 ease-out group-hover:scale-108 ${
             alternateImage ? 'group-hover:opacity-0' : ''
           }`}
         />
@@ -168,7 +168,7 @@ function DropGalleryTile({
             src={alternateImage}
             alt={`${product.name} alternate view`}
             loading="lazy"
-            className="absolute z-10 h-[86%] w-[86%] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.2)] opacity-0 scale-95 transition-all duration-500 ease-out group-hover:opacity-100 group-hover:scale-108"
+            className="absolute z-10 h-[86%] w-[86%] object-contain mix-blend-multiply opacity-0 scale-95 transition-all duration-500 ease-out group-hover:opacity-100 group-hover:scale-108"
           />
         )}
 

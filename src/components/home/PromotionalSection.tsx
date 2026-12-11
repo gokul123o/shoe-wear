@@ -213,7 +213,7 @@ export function PromotionalSection() {
                   src={card.imageUrl}
                   alt={card.imageAlt}
                   loading="lazy"
-                  className="h-full w-full object-contain"
+                  className="h-full w-full object-contain mix-blend-multiply"
                 />
               </div>
             </div>

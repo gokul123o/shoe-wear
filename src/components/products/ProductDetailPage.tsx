@@ -15,6 +15,7 @@ import {
   openWhatsAppEnquiry,
 } from '../../utils/whatsapp';
 import { ProductCard } from './ProductCard';
+import { SizeChartButton, SizeChartModal } from './SizeChartModal';
 
 export function ProductDetailPage() {
   const {
@@ -36,6 +37,7 @@ export function ProductDetailPage() {
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const [isSizeChartOpen, setIsSizeChartOpen] = useState(false);
 
   if (!product) {
     return (
@@ -123,7 +125,7 @@ export function ProductDetailPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Product Image Stage */}
-          <div className="lg:col-span-7 rounded-3xl border border-[#E5E5E2] bg-[#EAEAE6] p-8 sm:p-14 flex items-center justify-center aspect-[4/3]">
+          <div className="lg:col-span-7 rounded-3xl border border-[#F3D5D9] bg-[#FCEBED] bg-gradient-to-br from-[#FDF1F2] via-[#FCEBED] to-[#F7DCE0] p-8 sm:p-14 flex flex-col items-center justify-center aspect-[4/3]">
             <img
               src={heroImage}
               alt={`${product.name} ${activeVariant?.color_name ?? ''} sneaker`}
@@ -131,7 +133,11 @@ export function ProductDetailPage() {
               height={540}
               loading="eager"
               decoding="async"
-              className="h-full w-full max-h-[440px] object-contain drop-shadow-[0_24px_36px_rgba(0,0,0,0.18)]"
+              className="h-full w-full max-h-[420px] object-contain mix-blend-multiply"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none -mt-2 h-4 w-[52%] max-w-[320px] rounded-full bg-black/15 blur-md"
             />
           </div>
 
@@ -189,9 +195,12 @@ export function ProductDetailPage() {
 
             {/* UK / EU Size Selector */}
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#555555] mb-2.5">
-                Select Size (UK / EU)
-              </p>
+              <div className="flex items-center justify-between mb-2.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#555555]">
+                  Select Size (UK / EU)
+                </p>
+                <SizeChartButton onClick={() => setIsSizeChartOpen(true)} />
+              </div>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map((s) => {
                   const dual = formatDualSize(s.uk_size);
@@ -338,6 +347,12 @@ export function ProductDetailPage() {
           </button>
         </div>
       </div>
+
+      <SizeChartModal
+        isOpen={isSizeChartOpen}
+        onClose={() => setIsSizeChartOpen(false)}
+        selectedUkSize={chosenSize}
+      />
     </article>
   );
 }

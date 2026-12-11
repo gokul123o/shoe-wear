@@ -11,6 +11,10 @@ import { formatPrice } from '../../config/brand';
 import { formatDualSize } from '../../utils/sizing';
 import { useStore } from '../../context/StoreContext';
 import {
+  SizeChartButton,
+  SizeChartModal,
+} from '../products/SizeChartModal';
+import {
   buildSneakerEnquiryMessage,
   openWhatsAppEnquiry,
 } from '../../utils/whatsapp';
@@ -21,6 +25,7 @@ export function NewArrivals() {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
+  const [isSizeChartOpen, setIsSizeChartOpen] = useState(false);
   const stripRef = useRef<HTMLDivElement>(null);
 
   const safeIndex =
@@ -116,7 +121,7 @@ export function NewArrivals() {
           {/* Oversized Masked Product Stage */}
           <div
             onClick={() => openQuickView(activeProduct)}
-            className="lg:col-span-7 relative flex items-center justify-center overflow-hidden bg-[#E2E2DE] aspect-[4/3] lg:aspect-auto lg:min-h-[470px] cursor-pointer"
+            className="lg:col-span-7 relative flex flex-col items-center justify-center overflow-hidden bg-[#F2F2F0] aspect-[4/3] lg:aspect-auto lg:min-h-[470px] cursor-pointer"
           >
             {/* Subtle Halftone Background Accent */}
             <div
@@ -141,9 +146,15 @@ export function NewArrivals() {
                 animate={{ opacity: 1, scale: 1, x: 0 }}
                 exit={{ opacity: 0, scale: 0.96, x: -24 }}
                 transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-10 h-[82%] w-[82%] object-contain drop-shadow-[0_24px_34px_rgba(0,0,0,0.2)]"
+                className="relative z-10 h-[78%] w-[82%] object-contain mix-blend-multiply"
               />
             </AnimatePresence>
+
+            {/* Grounded Elliptical Shoe Contact Shadow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none relative z-0 -mt-3 h-4 w-[52%] max-w-[320px] rounded-full bg-black/15 blur-md"
+            />
 
             <button
               type="button"
@@ -192,9 +203,12 @@ export function NewArrivals() {
 
               {/* Compact UK / EU Size Selector */}
               <div className="mt-6">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#666666] mb-2.5">
-                  Select Size (UK / EU)
-                </p>
+                <div className="flex items-center justify-between mb-2.5">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#666666]">
+                    Select Size (UK / EU)
+                  </p>
+                  <SizeChartButton onClick={() => setIsSizeChartOpen(true)} />
+                </div>
                 <div className="flex flex-wrap gap-1.5">
                   {activeProduct.sizes.map((s) => {
                     const isSelected = chosenSize === s.uk_size;
@@ -283,7 +297,7 @@ export function NewArrivals() {
                     src={thumbUrl}
                     alt={item.name}
                     loading="lazy"
-                    className="h-[80%] w-[80%] object-contain transition-transform duration-300 group-hover:scale-108"
+                    className="h-[80%] w-[80%] object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-108"
                   />
                   {isSelected && (
                     <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[#E50914]" />
@@ -302,6 +316,12 @@ export function NewArrivals() {
           })}
         </div>
       </div>
+
+      <SizeChartModal
+        isOpen={isSizeChartOpen}
+        onClose={() => setIsSizeChartOpen(false)}
+        selectedUkSize={chosenSize}
+      />
     </section>
   );
 }

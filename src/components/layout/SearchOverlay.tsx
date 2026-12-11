@@ -98,7 +98,7 @@ export function SearchOverlay() {
                         <img
                           src={product.default_image}
                           alt={product.name}
-                          className="h-full w-full object-contain"
+                          className="h-full w-full object-contain mix-blend-multiply"
                         />
                       </div>
                       <div className="min-w-0">
