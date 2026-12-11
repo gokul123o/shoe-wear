@@ -19,7 +19,7 @@ export function BrandLogo({
   return (
     <span className={`inline-flex items-center gap-2.5 group ${className}`}>
       <img
-        src="/images/taperedx-logo.webp"
+        src="/images/taperedx-logo.jpg"
         alt="taperedx.in logo"
         className={`h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-xl object-cover shadow-md transition-transform duration-300 group-hover:scale-105 ${
           isLight ? 'ring-1 ring-white/30' : 'ring-1 ring-[#EEEEEE]'

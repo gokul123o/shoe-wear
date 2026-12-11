@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Eye, Heart, X } from 'lucide-react';
+import { Check, Eye, Heart, Plus, X } from 'lucide-react';
 import { formatPrice } from '../../config/brand';
 import { formatDualSize } from '../../utils/sizing';
-import { WhatsAppIcon } from '../icons/WhatsAppIcon';
 import { useStore } from '../../context/StoreContext';
 import type { Product, ProductVariant } from '../../types/product';
 import {
@@ -117,7 +116,7 @@ export function ProductCard({ product }: ProductCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative flex h-full flex-col overflow-hidden rounded-[20px] bg-white border border-[#E5E5E2] p-3 sm:p-5 shadow-[0_8px_28px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#E50914]/45 hover:shadow-[0_20px_48px_rgba(229,9,20,0.16)]"
+      className="group relative flex h-full flex-col rounded-[20px] bg-white border border-[#E5E5E2] p-4 sm:p-5 shadow-[0_8px_28px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-[#E50914]/45 hover:shadow-[0_20px_48px_rgba(229,9,20,0.16)]"
     >
       {/* Top Row: Minimal Label + Wishlist */}
       <div className="relative z-10 flex items-center justify-between gap-2 min-h-[26px]">
@@ -318,23 +317,23 @@ export function ProductCard({ product }: ProductCardProps) {
               e.stopPropagation();
               setIsSizePickerOpen((open) => !open);
             }}
-            className={`ml-auto inline-flex items-center justify-center gap-1.5 rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+            className={`ml-auto inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer ${
               addedSize !== null
                 ? 'bg-emerald-600 text-white'
                 : isSizePickerOpen
                   ? 'bg-[#151515] text-white'
-                  : 'bg-[#F7F7F7] text-[#151515] border border-[#E5E5E2] hover:bg-[#E50914] hover:border-[#E50914] hover:text-white'
+                  : 'bg-[#F7F7F7] text-[#151515] border border-[#EEEEEE] hover:bg-[#E50914] hover:border-[#E50914] hover:text-white'
             }`}
           >
             {addedSize !== null ? (
               <>
-                <Check className="h-3.5 w-3.5 shrink-0" />
-                <span>WhatsApp...</span>
+                <Check className="h-3.5 w-3.5" />
+                <span>Opening WhatsApp...</span>
               </>
             ) : (
               <>
-                <WhatsAppIcon className="h-4 w-4 shrink-0" />
-                <span>Enquire</span>
+                <Plus className="h-3.5 w-3.5" />
+                <span>WhatsApp Enquire</span>
               </>
             )}
           </button>

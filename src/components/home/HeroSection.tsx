@@ -12,11 +12,11 @@ import { useStore } from '../../context/StoreContext';
 import type { Product } from '../../types/product';
 
 const FALLBACK_CUTOUTS = [
-  '/images/hero-1.webp',
-  '/images/hero-2.webp',
-  '/images/hero-3.webp',
-  '/images/hero-4.webp',
-  '/images/hero-5.webp',
+  '/images/hero-1.png',
+  '/images/hero-2.png',
+  '/images/hero-3.png',
+  '/images/hero-4.png',
+  '/images/hero-5.png',
 ];
 
 function resolveTransparentHeroImage(product: Product, index: number): string {
@@ -52,17 +52,13 @@ export function HeroSection() {
     ? resolveTransparentHeroImage(activeProduct, safeIndex)
     : FALLBACK_CUTOUTS[0];
 
-  // Defer preloading slides 2-5 until after initial hero paint
+  // Preload all 5 hero cutout images to prevent flicker on transition
   useEffect(() => {
-    if (heroProducts.length <= 1) return;
-    const timer = window.setTimeout(() => {
-      heroProducts.slice(1).forEach((product, idx) => {
-        const src = resolveTransparentHeroImage(product, idx + 1);
-        const img = new Image();
-        img.src = src;
-      });
-    }, 1400);
-    return () => window.clearTimeout(timer);
+    heroProducts.forEach((product, idx) => {
+      const src = resolveTransparentHeroImage(product, idx);
+      const img = new Image();
+      img.src = src;
+    });
   }, [heroProducts]);
 
   useEffect(() => {

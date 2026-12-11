@@ -23,7 +23,7 @@ const PROMO_CARDS: PromoCardData[] = [
       'Aerospace-grade nitrogen midsoles tuned for marathon velocity and everyday street wear.',
     ctaLabel: 'Shop Running',
     categorySlug: 'running',
-    imageUrl: '/images/hero-1.webp',
+    imageUrl: '/images/hero-1.jpg',
     imageAlt: 'Carbon Propulsion Runner',
   },
   {
@@ -34,7 +34,7 @@ const PROMO_CARDS: PromoCardData[] = [
       'High-impact lockdown and bold sculpted soles built for court dominance & city style.',
     ctaLabel: 'Shop Collection',
     categorySlug: 'basketball',
-    imageUrl: '/images/hero-2.webp',
+    imageUrl: '/images/hero-2.jpg',
     imageAlt: 'Night Court Series Sneaker',
     isOutlineCta: true,
   },

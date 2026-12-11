@@ -3,11 +3,11 @@ import {
   ArrowLeft,
   ChevronRight,
   Heart,
+  MessageCircle,
   ShieldCheck,
   Truck,
 } from 'lucide-react';
 import { formatPrice } from '../../config/brand';
-import { WhatsAppIcon } from '../icons/WhatsAppIcon';
 import { useStore } from '../../context/StoreContext';
 import { formatDualSize } from '../../utils/sizing';
 import {
@@ -253,7 +253,7 @@ export function ProductDetailPage() {
                 onClick={handleWhatsAppEnquire}
                 className="flex-1 min-w-[200px] h-12 inline-flex items-center justify-center gap-2 rounded-full bg-[#E50914] px-6 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#C9000D] transition-colors cursor-pointer"
               >
-                <WhatsAppIcon className="h-5 w-5 shrink-0" />
+                <MessageCircle className="h-4 w-4" />
                 <span>Enquire on WhatsApp</span>
               </button>
 
