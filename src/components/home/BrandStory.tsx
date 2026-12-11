@@ -143,7 +143,7 @@ export function BrandStory() {
         >
           <img
             ref={imageRef}
-            src="/images/brand-story.jpg"
+            src="/images/brand-story.webp"
             alt="Athlete sprinting up concrete architectural stairs in taperedx.in footwear"
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"

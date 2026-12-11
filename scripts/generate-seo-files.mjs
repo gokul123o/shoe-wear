@@ -33,10 +33,14 @@ function escapeXml(str) {
 
 function absoluteImageUrl(imgPath) {
   if (!imgPath) return `${SITE_URL}/images/taperedx-logo.jpg`;
-  if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
-    return imgPath;
+  const normalized =
+    imgPath.startsWith('/images/') && /\.(png|jpe?g)$/i.test(imgPath) && imgPath !== '/images/taperedx-logo.jpg'
+      ? imgPath.replace(/\.(png|jpe?g)$/i, '.webp')
+      : imgPath;
+  if (normalized.startsWith('http://') || normalized.startsWith('https://')) {
+    return normalized;
   }
-  return `${SITE_URL}${imgPath.startsWith('/') ? '' : '/'}${imgPath}`;
+  return `${SITE_URL}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
 }
 
 async function fetchSupabaseCatalog(supabaseUrl, anonKey) {

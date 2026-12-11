@@ -1,6 +1,8 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { SEED_JERSEYS } from '../data/jerseys';
+import { normalizeImageUrl } from '../utils/imageUrl';
 import type { ProductWithRelations } from '../types/database';
+import type { Product } from '../types/product';
 import type {
   JerseyEnquiryPayload,
   JerseyItem,
@@ -43,10 +45,46 @@ function mapDbJerseyToItem(row: ProductWithRelations): JerseyItem {
     name: row.name.toUpperCase(),
     description: row.description ?? '',
     price: Number(row.sale_price ?? row.base_price),
-    image_url: sortedImages[0]?.image_url ?? '/images/jersey-1.png',
+    image_url: normalizeImageUrl(sortedImages[0]?.image_url ?? '/images/jersey-1.webp'),
     sizes: mappedSizes.length > 0 ? mappedSizes : ['S', 'M', 'L', 'XL', 'XXL'],
     accent_blue: '#0044FF',
   };
+}
+
+export function deriveJerseysFromProducts(products: Product[]): JerseyItem[] {
+  const jerseyProds = products.filter((p) => p.category === 'jersey');
+  if (jerseyProds.length === 0) {
+    return SEED_JERSEYS.map((j) => ({
+      ...j,
+      image_url: normalizeImageUrl(j.image_url),
+    }));
+  }
+
+  return jerseyProds.map((p) => {
+    const [teamPart, seasonPart] = (p.subtitle ?? '')
+      .split('·')
+      .map((s) => s.trim());
+    const mappedSizes: JerseySizeLabel[] = Array.from(
+      new Set(
+        p.variants
+          .filter((v) => v.is_active !== false && v.stock_count > 0)
+          .map((v) => CHEST_TO_LABEL[Number(v.size)] ?? 'L')
+      )
+    );
+    return {
+      id: p.id,
+      slug: p.slug,
+      team: teamPart || 'KITS.DEX',
+      season: seasonPart || '2025/26 SEASON',
+      name: p.name.toUpperCase(),
+      description: p.description ?? '',
+      price: p.price,
+      image_url: normalizeImageUrl(p.default_image ?? '/images/jersey-1.webp'),
+      sizes:
+        mappedSizes.length > 0 ? mappedSizes : ['S', 'M', 'L', 'XL', 'XXL'],
+      accent_blue: '#0044FF',
+    };
+  });
 }
 
 export async function fetchJerseys(): Promise<{

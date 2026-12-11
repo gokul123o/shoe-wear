@@ -212,8 +212,8 @@ export function CatalogPage() {
   };
 
   return (
-    <section className="min-h-screen bg-[#FAF9F7] pt-28 sm:pt-32 pb-20 text-[#151515]">
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+    <section className="min-h-screen bg-[#FAF9F7] pt-24 sm:pt-32 pb-28 lg:pb-20 text-[#151515]">
+      <div className="mx-auto max-w-[1440px] px-3.5 sm:px-8 lg:px-12">
         {/* Top Back Link */}
         <div className="mb-4">
           <button
@@ -289,7 +289,7 @@ export function CatalogPage() {
           {/* Right Product Grid */}
           <div className="flex-1 min-w-0">
             {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5">
                 {filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

@@ -10,7 +10,7 @@ export const SEED_JERSEYS: JerseyItem[] = [
     description:
       'Crisp white breathable jacquard match jersey with sculpted collar trim and authentic woven detailing.',
     price: 1499,
-    image_url: '/images/jersey-1.png',
+    image_url: '/images/jersey-1.webp',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     accent_blue: '#0044FF',
   },
@@ -23,7 +23,7 @@ export const SEED_JERSEYS: JerseyItem[] = [
     description:
       'Iconic electric blue heritage knit featuring classic chest stripes and vintage collar architecture.',
     price: 1799,
-    image_url: '/images/jersey-2.png',
+    image_url: '/images/jersey-2.webp',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     accent_blue: '#0033CC',
   },
@@ -36,7 +36,7 @@ export const SEED_JERSEYS: JerseyItem[] = [
     description:
       'Heavyweight crimson-and-black retro silhouette with folded polo collar and stitched cuff details.',
     price: 1899,
-    image_url: '/images/jersey-3.png',
+    image_url: '/images/jersey-3.webp',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     accent_blue: '#1D4ED8',
   },

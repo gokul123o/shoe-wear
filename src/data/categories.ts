@@ -6,7 +6,7 @@ export const CATEGORIES: Category[] = [
     slug: 'running',
     name: 'Running',
     description: 'Carbon-plated speed and featherweight propulsion.',
-    image_url: '/images/cat-running.jpg',
+    image_url: '/images/cat-running.webp',
     product_count: 14,
   },
   {
@@ -14,7 +14,7 @@ export const CATEGORIES: Category[] = [
     slug: 'lifestyle',
     name: 'Lifestyle',
     description: 'Sculpted silhouettes built for all-day city motion.',
-    image_url: '/images/cat-lifestyle.jpg',
+    image_url: '/images/cat-lifestyle.webp',
     product_count: 18,
   },
   {
@@ -22,7 +22,7 @@ export const CATEGORIES: Category[] = [
     slug: 'basketball',
     name: 'Basketball',
     description: 'Explosive court traction and high-impact lockdown.',
-    image_url: '/images/cat-basketball.jpg',
+    image_url: '/images/cat-basketball.webp',
     product_count: 9,
   },
   {
@@ -30,7 +30,7 @@ export const CATEGORIES: Category[] = [
     slug: 'training',
     name: 'Training',
     description: 'Multi-directional stability for high-intensity sessions.',
-    image_url: '/images/cat-training.jpg',
+    image_url: '/images/cat-training.webp',
     product_count: 11,
   },
   {
@@ -38,7 +38,7 @@ export const CATEGORIES: Category[] = [
     slug: 'casual',
     name: 'Casual',
     description: 'Minimalist textures with cloud-soft everyday comfort.',
-    image_url: '/images/cat-casual.jpg',
+    image_url: '/images/cat-casual.webp',
     product_count: 16,
   },
 ];

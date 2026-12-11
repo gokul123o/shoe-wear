@@ -12,7 +12,7 @@ import { CATEGORIES as SEED_CATEGORIES } from '../data/categories';
 import { HERO_SLIDES as SEED_HERO_SLIDES } from '../data/heroSlides';
 import { useAuth } from './AuthContext';
 import {
-  fetchFeaturedHeroSlides,
+  deriveHeroSlidesFromProducts,
   fetchProducts,
 } from '../services/productService';
 import { fetchCategories } from '../services/categoryService';
@@ -28,7 +28,8 @@ import {
   fetchUserWishlistIds,
   removeFromDbWishlist,
 } from '../services/wishlistService';
-import { fetchJerseys } from '../services/jerseyService';
+import { deriveJerseysFromProducts } from '../services/jerseyService';
+import { invalidateQueryCache } from '../utils/queryCache';
 import type { JerseyItem } from '../types/jersey';
 import {
   buildCatalogPath,
@@ -269,14 +270,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
-  // Load dynamic catalog from Supabase
-  const refreshCatalog = useCallback(async () => {
+  // Load dynamic catalog from Supabase (single products query + categories query)
+  const refreshCatalog = useCallback(async (forceRefresh = true) => {
+    if (forceRefresh) {
+      invalidateQueryCache();
+    }
     setIsCatalogLoading(true);
-    const [prodRes, catRes, heroRes, jerseyRes] = await Promise.all([
+    const [prodRes, catRes] = await Promise.all([
       fetchProducts(),
       fetchCategories(),
-      fetchFeaturedHeroSlides(),
-      fetchJerseys(),
     ]);
 
     const sneakerProducts = prodRes.products.filter(
@@ -296,15 +298,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           product_count: countsBySlug.get(c.slug) ?? 0,
         }))
     );
-    setHeroSlides(heroRes.slides);
-    setJerseys(jerseyRes.jerseys);
+    setHeroSlides(deriveHeroSlidesFromProducts(prodRes.products));
+    setJerseys(deriveJerseysFromProducts(prodRes.products));
     setIsUsingFallbackData(prodRes.fromFallback);
     setCatalogError(prodRes.error);
     setIsCatalogLoading(false);
   }, []);
 
   useEffect(() => {
-    refreshCatalog();
+    refreshCatalog(false);
   }, [refreshCatalog]);
 
   // Persist guest cart/wishlist locally when signed out

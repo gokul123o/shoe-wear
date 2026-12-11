@@ -8,6 +8,7 @@ import { AuthProvider } from './context/AuthContext';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
+import { MobileBottomDock } from './components/layout/MobileBottomDock';
 import { HeroSection } from './components/home/HeroSection';
 import { CategorySection } from './components/home/CategorySection';
 import { TrendingProducts } from './components/home/TrendingProducts';
@@ -187,18 +188,27 @@ function StorefrontContent() {
         <AccountDrawer />
         <AdminDashboardModal />
       </Suspense>
+      {!isJersey && <MobileBottomDock />}
       <ToastBanner />
     </div>
   );
 }
 
 export function App() {
+  const isVercelHost =
+    typeof window !== 'undefined' &&
+    window.location.hostname.endsWith('.vercel.app');
+
   return (
     <AuthProvider>
       <StoreProvider>
         <StorefrontContent />
-        <Analytics />
-        <SpeedInsights />
+        {isVercelHost && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </StoreProvider>
     </AuthProvider>
   );

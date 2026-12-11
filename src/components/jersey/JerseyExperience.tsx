@@ -105,7 +105,7 @@ export function JerseyExperience() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-90"
-        style={{ backgroundImage: 'url(/images/kits-bg.jpg)' }}
+        style={{ backgroundImage: 'url(/images/kits-bg.webp)' }}
       />
 
       {/* Atmospheric electric-blue + deep-black vignette for crisp legibility */}
@@ -188,7 +188,7 @@ export function JerseyExperience() {
             {/* KITS.DEX Brand Stamp */}
             <div className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-[#0044FF]/50 bg-[#0033CC]/25 px-3.5 py-1.5 backdrop-blur-md">
               <img
-                src="/images/kits-logo.jpg"
+                src="/images/kits-logo.webp"
                 alt="KITS.DEX"
                 className="h-5 w-5 rounded-full object-cover"
               />

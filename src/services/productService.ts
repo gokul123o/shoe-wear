@@ -1,6 +1,8 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { PRODUCTS as SEED_PRODUCTS } from '../data/products';
 import { HERO_SLIDES as SEED_HERO_SLIDES } from '../data/heroSlides';
+import { normalizeImageUrl } from '../utils/imageUrl';
+import { getCachedQuery, setCachedQuery } from '../utils/queryCache';
 import type { ProductWithRelations } from '../types/database';
 import type {
   HeroSlide,
@@ -33,7 +35,7 @@ export interface ProductQueryResult {
 }
 
 function preferTransparentLocalPng(url: string): string {
-  return url.replace(/^(\/images\/hero-[1-5])\.jpg$/i, '$1.png');
+  return normalizeImageUrl(url);
 }
 
 function mapRowToProduct(row: ProductWithRelations): Product {
@@ -197,6 +199,44 @@ function applyClientFilters(
   return filtered;
 }
 
+const PRODUCTS_CACHE_KEY = 'products_all_v1';
+
+const PRODUCT_SELECT_COLUMNS = `
+  id,slug,name,short_description,description,category_id,brand,sku,gender,
+  base_price,sale_price,is_featured,featured_order,is_new_arrival,is_best_seller,
+  is_active,rating,review_count,accent_color,secondary_glow,hero_eyebrow,hero_headline,created_at,
+  categories (id,slug,name),
+  product_images (id,image_url,storage_path,alt_text,display_order,is_primary),
+  product_variants (id,product_id,size,color_name,color_code,sku,stock_quantity,price_adjustment,is_active)
+`;
+
+export function deriveHeroSlidesFromProducts(products: Product[]): HeroSlide[] {
+  const featured = products
+    .filter((p) => p.is_featured && p.category !== 'jersey')
+    .sort((a, b) => (a.featured_order ?? 99) - (b.featured_order ?? 99))
+    .slice(0, 5);
+
+  if (featured.length === 0) return SEED_HERO_SLIDES;
+
+  return featured.map((p) => {
+    const accent = p.variants[0]?.accent_glow ?? '#3b82f6';
+    return {
+      id: `hero-${p.id}`,
+      product_id: p.id,
+      eyebrow: 'STEP INTO THE FUTURE',
+      headline: p.name.toUpperCase(),
+      subheadline: p.subtitle || 'Performance. Style. No Limits.',
+      cta_label: 'Shop Now',
+      image_url: normalizeImageUrl(p.default_image),
+      shoe_name: p.name,
+      price: p.price,
+      accent_color: accent,
+      secondary_glow: '#6366f1',
+      halo_color: `${accent}55`,
+    };
+  });
+}
+
 export async function fetchProducts(
   options: ProductQueryOptions = {}
 ): Promise<ProductQueryResult> {
@@ -210,18 +250,16 @@ export async function fetchProducts(
     };
   }
 
+  const isDefaultCatalogQuery = Object.keys(options).length === 0;
+  if (isDefaultCatalogQuery) {
+    const cached = getCachedQuery<ProductQueryResult>(PRODUCTS_CACHE_KEY);
+    if (cached) return cached;
+  }
+
   try {
     let query = supabase
       .from('products')
-      .select(
-        `
-        *,
-        categories (*),
-        product_images (*),
-        product_variants (*)
-      `,
-        { count: 'exact' }
-      )
+      .select(PRODUCT_SELECT_COLUMNS, { count: 'exact' })
       .eq('is_active', true);
 
     if (options.gender && options.gender !== 'all') {
@@ -274,7 +312,7 @@ export async function fetchProducts(
       throw error;
     }
 
-    let mapped = ((data as ProductWithRelations[]) ?? []).map(mapRowToProduct);
+    let mapped = ((data as unknown as ProductWithRelations[]) ?? []).map(mapRowToProduct);
 
     // Apply relational filters cleanly after join
     if (options.category && options.category !== 'all') {
@@ -292,12 +330,16 @@ export async function fetchProducts(
       );
     }
 
-    return {
+    const result: ProductQueryResult = {
       products: mapped,
       total: count ?? mapped.length,
       fromFallback: false,
       error: null,
     };
+    if (isDefaultCatalogQuery) {
+      setCachedQuery(PRODUCTS_CACHE_KEY, result);
+    }
+    return result;
   } catch (err) {
     const message =
       err instanceof Error ? err.message : 'Unable to reach product catalog.';

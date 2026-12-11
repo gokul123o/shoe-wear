@@ -4,7 +4,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Heart,
-  MessageCircle,
   Minus,
   Plus,
   Star,
@@ -13,6 +12,7 @@ import {
 import { formatPrice } from '../../config/brand';
 import { formatDualSize } from '../../utils/sizing';
 import { useStore } from '../../context/StoreContext';
+import { WhatsAppIcon } from '../icons/WhatsAppIcon';
 import type { Product, ProductVariant } from '../../types/product';
 import {
   buildSneakerEnquiryMessage,
@@ -380,7 +380,7 @@ function QuickViewContent({ product }: { product: Product }) {
               onClick={handleWhatsAppEnquire}
               className="flex-1 min-w-[215px] h-12 px-5 inline-flex items-center justify-center gap-2 rounded-full bg-[#E50914] text-xs sm:text-sm font-bold tracking-wide text-white whitespace-nowrap shadow-[0_10px_24px_rgba(229,9,20,0.28)] hover:bg-[#C9000D] active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <MessageCircle className="h-4 w-4 shrink-0" />
+              <WhatsAppIcon className="h-5 w-5 shrink-0" />
               <span>
                 {isOutOfStock ? 'Out of Stock' : 'Enquire on WhatsApp'}
               </span>
