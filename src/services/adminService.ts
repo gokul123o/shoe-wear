@@ -155,16 +155,35 @@ export async function deleteAdminCategory(categoryId: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+]);
+const ALLOWED_IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'avif']);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+
 export async function uploadProductImage(
   productId: string,
   file: File,
   options: { isPrimary?: boolean; displayOrder?: number; altText?: string } = {}
 ): Promise<ProductImageRow> {
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
+    throw new Error('Only JPG, PNG, WebP, or AVIF images are allowed.');
+  }
+  if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
+    throw new Error('Image size must be between 1 byte and 5 MB.');
+  }
+  const rawExt = file.name.split('.').pop()?.toLowerCase() || '';
+  const ext = ALLOWED_IMAGE_EXTENSIONS.has(rawExt) ? rawExt : 'jpg';
+
   const client = getSupabaseClient();
-  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-  const fileName = `${productId}/${Date.now()}-${Math.random()
-    .toString(36)
-    .slice(2, 8)}.${ext}`;
+  const uniqueId =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const fileName = `${productId}/${uniqueId}.${ext}`;
 
   const { error: uploadError } = await client.storage
     .from(BUCKET_NAME)

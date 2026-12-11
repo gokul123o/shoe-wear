@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -89,6 +89,15 @@ export function AdminDashboardModal() {
   const [selectedProd, setSelectedProd] =
     useState<ProductWithRelations | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isSavingProduct, setIsSavingProduct] = useState(false);
+  const [isSavingJersey, setIsSavingJersey] = useState(false);
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
+
+  const savingProductRef = useRef(false);
+  const savingJerseyRef = useRef(false);
+  const uploadingImagesRef = useRef(false);
+  const addingCategoryRef = useRef(false);
 
   // Product form
   const [name, setName] = useState('');
@@ -196,6 +205,36 @@ export function AdminDashboardModal() {
   useEffect(() => {
     if (isAdminOpen && isAdmin) {
       loadAdminData();
+    } else if (!isAdminOpen) {
+      // Clear any typed draft/queued images when leaving the dashboard
+      setSelectedProd(null);
+      setSelectedJersey(null);
+      setName('');
+      setSlug('');
+      setSku('');
+      setShortDescription('');
+      setDescription('');
+      setBasePrice('5499');
+      setSalePrice('');
+      setCategoryId('');
+      setGender('unisex');
+      setIsFeatured(false);
+      setIsNewArrival(true);
+      setIsBestSeller(false);
+      setIsActive(true);
+      setJerseyTeam('');
+      setJerseySeason('2025/26');
+      setJerseyName('');
+      setJerseySku('');
+      setJerseyBasePrice('1499');
+      setJerseySalePrice('');
+      setJerseyDesc('');
+      setJerseyActive(true);
+      setUploadFiles([]);
+      setPreviewUrls([]);
+      setCatName('');
+      setCatSlug('');
+      setCatDesc('');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdminOpen, isAdmin]);
@@ -338,6 +377,9 @@ export function AdminDashboardModal() {
 
   const handleSaveJersey = async (e: FormEvent) => {
     e.preventDefault();
+    if (savingJerseyRef.current) return;
+    savingJerseyRef.current = true;
+    setIsSavingJersey(true);
     try {
       let targetCatId = jerseyCategory?.id;
       if (!targetCatId) {
@@ -400,10 +442,16 @@ export function AdminDashboardModal() {
         setPreviewUrls([]);
       }
 
+      if (!selectedJersey) {
+        populateJerseyForm(null);
+      }
       showToast(`Saved jersey ${saved.name}`);
       await Promise.all([loadAdminData(), refreshCatalog()]);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Jersey save failed');
+    } finally {
+      savingJerseyRef.current = false;
+      setIsSavingJersey(false);
     }
   };
 
@@ -446,6 +494,9 @@ export function AdminDashboardModal() {
 
   const handleSaveProduct = async (e: FormEvent) => {
     e.preventDefault();
+    if (savingProductRef.current) return;
+    savingProductRef.current = true;
+    setIsSavingProduct(true);
     try {
       const computedSku = sku || `TPX-${Date.now().toString().slice(-5)}`;
       const saved = await upsertAdminProduct({
@@ -493,10 +544,16 @@ export function AdminDashboardModal() {
         setPreviewUrls([]);
       }
 
+      if (!selectedProd) {
+        populateProductForm(null);
+      }
       showToast(`Saved ${saved.name}`);
       await Promise.all([loadAdminData(), refreshCatalog()]);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Save failed');
+    } finally {
+      savingProductRef.current = false;
+      setIsSavingProduct(false);
     }
   };
 
@@ -565,10 +622,21 @@ export function AdminDashboardModal() {
 
   const handleFilesChange = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    const files = Array.from(fileList);
-    setUploadFiles((prev) => [...prev, ...files]);
+    const incoming = Array.from(fileList);
+    const uniqueNew = incoming.filter(
+      (file) =>
+        !uploadFiles.some(
+          (existing) =>
+            existing.name === file.name &&
+            existing.size === file.size &&
+            existing.lastModified === file.lastModified
+        )
+    );
+    if (uniqueNew.length === 0) return;
 
-    files.forEach((file) => {
+    setUploadFiles((prev) => [...prev, ...uniqueNew]);
+
+    uniqueNew.forEach((file) => {
       const reader = new FileReader();
       reader.onload = () =>
         setPreviewUrls((prev) => [...prev, String(reader.result)]);
@@ -582,7 +650,10 @@ export function AdminDashboardModal() {
   };
 
   const handleUploadImagesNow = async () => {
-    if (!selectedProd || uploadFiles.length === 0) return;
+    if (!selectedProd || uploadFiles.length === 0 || uploadingImagesRef.current)
+      return;
+    uploadingImagesRef.current = true;
+    setIsUploadingImages(true);
     try {
       const existingCount = selectedProd.product_images.length;
       for (let i = 0; i < uploadFiles.length; i++) {
@@ -597,11 +668,17 @@ export function AdminDashboardModal() {
       await Promise.all([loadAdminData(), refreshCatalog()]);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Image upload failed');
+    } finally {
+      uploadingImagesRef.current = false;
+      setIsUploadingImages(false);
     }
   };
 
   const handleAddCategory = async (e: FormEvent) => {
     e.preventDefault();
+    if (addingCategoryRef.current) return;
+    addingCategoryRef.current = true;
+    setIsAddingCategory(true);
     try {
       await upsertAdminCategory({
         name: catName,
@@ -616,6 +693,9 @@ export function AdminDashboardModal() {
       await Promise.all([loadAdminData(), refreshCatalog()]);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Category save failed');
+    } finally {
+      addingCategoryRef.current = false;
+      setIsAddingCategory(false);
     }
   };
 
@@ -1207,9 +1287,10 @@ export function AdminDashboardModal() {
                 </div>
                 <button
                   type="submit"
-                  className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-black hover:bg-zinc-200 cursor-pointer"
+                  disabled={isAddingCategory}
+                  className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-black hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  Save Category
+                  {isAddingCategory ? 'Saving...' : 'Save Category'}
                 </button>
               </form>
 
@@ -1440,10 +1521,13 @@ export function AdminDashboardModal() {
                         <span>Choose Image(s)</span>
                         <input
                           type="file"
-                          accept="image/*"
+                          accept="image/jpeg,image/png,image/webp,image/avif"
                           multiple
                           className="hidden"
-                          onChange={(e) => handleFilesChange(e.target.files)}
+                          onChange={(e) => {
+                            handleFilesChange(e.target.files);
+                            e.target.value = '';
+                          }}
                         />
                       </label>
                     </div>
@@ -1489,9 +1573,16 @@ export function AdminDashboardModal() {
 
                     <button
                       type="submit"
-                      className="rounded-full bg-[#0044FF] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0033CC] cursor-pointer"
+                      disabled={isSavingJersey}
+                      className="rounded-full bg-[#0044FF] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#0033CC] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      {selectedJersey ? 'Update Jersey' : 'Create Jersey'}
+                      {isSavingJersey
+                        ? selectedJersey
+                          ? 'Updating...'
+                          : 'Creating...'
+                        : selectedJersey
+                          ? 'Update Jersey'
+                          : 'Create Jersey'}
                     </button>
                   </div>
                 </form>
@@ -1829,19 +1920,25 @@ export function AdminDashboardModal() {
                           <span>Choose Image(s)</span>
                           <input
                             type="file"
-                            accept="image/*"
+                            accept="image/jpeg,image/png,image/webp,image/avif"
                             multiple
                             className="hidden"
-                            onChange={(e) => handleFilesChange(e.target.files)}
+                            onChange={(e) => {
+                              handleFilesChange(e.target.files);
+                              e.target.value = '';
+                            }}
                           />
                         </label>
                         {selectedProd && uploadFiles.length > 0 && (
                           <button
                             type="button"
                             onClick={handleUploadImagesNow}
-                            className="rounded-full bg-[#E50914] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#C9000D] cursor-pointer"
+                            disabled={isUploadingImages}
+                            className="rounded-full bg-[#E50914] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#C9000D] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                           >
-                            Upload Now ({uploadFiles.length})
+                            {isUploadingImages
+                              ? 'Uploading...'
+                              : `Upload Now (${uploadFiles.length})`}
                           </button>
                         )}
                       </div>
@@ -1883,9 +1980,16 @@ export function AdminDashboardModal() {
 
                   <button
                     type="submit"
-                    className="rounded-full bg-white px-6 py-2.5 text-xs font-semibold text-black hover:bg-zinc-200 transition-colors cursor-pointer"
+                    disabled={isSavingProduct}
+                    className="rounded-full bg-white px-6 py-2.5 text-xs font-semibold text-black hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
-                    {selectedProd ? 'Update Product' : 'Create Product'}
+                    {isSavingProduct
+                      ? selectedProd
+                        ? 'Updating...'
+                        : 'Creating...'
+                      : selectedProd
+                        ? 'Update Product'
+                        : 'Create Product'}
                   </button>
                 </form>
 

@@ -125,7 +125,7 @@ export function ProductDetailPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Product Image Stage */}
-          <div className="lg:col-span-7 rounded-3xl border border-[#F3D5D9] bg-[#FCEBED] bg-gradient-to-br from-[#FDF1F2] via-[#FCEBED] to-[#F7DCE0] p-8 sm:p-14 flex flex-col items-center justify-center aspect-[4/3]">
+          <div className="lg:col-span-7 rounded-3xl border border-[#E6E6E2] bg-[#F3F3F1] p-8 sm:p-14 flex flex-col items-center justify-center aspect-[4/3]">
             <img
               src={heroImage}
               alt={`${product.name} ${activeVariant?.color_name ?? ''} sneaker`}

@@ -234,10 +234,18 @@ export async function fetchProducts(
       query = query.or('is_best_seller.eq.true,is_featured.eq.true');
     }
     if (options.search && options.search.trim()) {
-      const q = options.search.trim();
-      query = query.or(
-        `name.ilike.%${q}%,short_description.ilike.%${q}%,description.ilike.%${q}%`
-      );
+      // Sanitize against PostgREST filter syntax injection (commas, parens, wildcards)
+      const q = options.search
+        .trim()
+        .slice(0, 80)
+        .replace(/[(),.*%\\_]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (q) {
+        query = query.or(
+          `name.ilike.%${q}%,short_description.ilike.%${q}%,description.ilike.%${q}%`
+        );
+      }
     }
     if (options.minPrice !== undefined) {
       query = query.gte('base_price', options.minPrice);

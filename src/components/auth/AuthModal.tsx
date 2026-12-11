@@ -46,6 +46,18 @@ export function AuthModal() {
       return;
     }
 
+    if (authModalMode === 'register' || authModalMode === 'reset') {
+      const hasMinLen = password.length >= 8;
+      const hasLetter = /[A-Za-z]/.test(password);
+      const hasNumber = /\d/.test(password);
+      if (!hasMinLen || !hasLetter || !hasNumber) {
+        setErrorMsg(
+          'Password must be at least 8 characters and include both letters and numbers.'
+        );
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       if (authModalMode === 'login') {

@@ -137,5 +137,17 @@ Signature low profile rubber outsole</g:description>
       <g:brand>KITS.DEX</g:brand>
       <g:size>36,38,40,42,44</g:size>
     </item>
+    <item>
+      <g:id>test</g:id>
+      <g:title>test</g:title>
+      <g:description>tqqwerty</g:description>
+      <g:link>https://taperedx.in/product/test</g:link>
+      <g:image_link>https://wwzwjflruhkcfyxurgdu.supabase.co/storage/v1/object/public/product-images/2191b5ae-d1b0-4e15-a5b1-3dc01579206a/1797006493204-mhfatl.png</g:image_link>
+      <g:condition>new</g:condition>
+      <g:availability>in_stock</g:availability>
+      <g:price>1234.00 INR</g:price>
+      <g:brand>Taperedx</g:brand>
+      <g:size>6,7,8,9,10</g:size>
+    </item>
   </channel>
 </rss>

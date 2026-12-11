@@ -172,8 +172,8 @@ function QuickViewContent({ product }: { product: Product }) {
         </button>
 
         {/* Left: Product Visual Stage */}
-        <div className="md:col-span-6 bg-[#F7F7F7] p-4 sm:p-8 flex flex-col justify-between relative">
-          <div className="relative flex items-center justify-center aspect-[16/10] md:aspect-[4/3] max-h-[210px] md:max-h-none rounded-2xl sneaker-frame overflow-hidden my-auto">
+        <div className="md:col-span-6 bg-[#F3F3F1] p-4 sm:p-8 flex flex-col justify-between relative">
+          <div className="relative flex flex-col items-center justify-center aspect-[16/10] md:aspect-[4/3] max-h-[210px] md:max-h-none rounded-2xl overflow-hidden my-auto">
             {galleryImages.length > 1 && (
               <button
                 type="button"
@@ -192,7 +192,11 @@ function QuickViewContent({ product }: { product: Product }) {
               transition={{ duration: 0.35 }}
               src={activeImage?.url ?? product.default_image}
               alt={activeImage?.alt ?? product.name}
-              className="relative z-10 w-[88%] h-auto object-contain mix-blend-multiply"
+              className="relative z-10 w-[88%] max-h-[82%] object-contain mix-blend-multiply"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none -mt-2 h-3 w-[52%] max-w-[220px] rounded-full bg-black/15 blur-md"
             />
 
             {galleryImages.length > 1 && (
