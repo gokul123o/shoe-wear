@@ -1873,8 +1873,9 @@ export function AdminDashboardModal() {
                     )}
 
                     {!selectedProd && uploadFiles.length > 0 && (
-                      <p className="text-[11px] text-[#E50914]">
-                        {uploadFiles.length} image(s) queued — they will upload
+                      <p className="text-[11px] text-emerald-400">
+                        {uploadFiles.length} image(s) ready —{' '}
+                        {uploadFiles.length === 1 ? 'it' : 'they'} will upload
                         automatically when you click Create Product.
                       </p>
                     )}
